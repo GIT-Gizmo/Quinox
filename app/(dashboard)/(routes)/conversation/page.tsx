@@ -71,7 +71,7 @@ const ConversationPage = () => {
         <div>
             <Heading
                 title='Conversation'
-                description='Our most advanced conversation model.'
+                description='Chat with AI that&apos;s 10x smarter than your Cat (or Dog)'
                 icon={MessageSquare}
                 iconColor='text-violet-500'
                 bgColor='bg-violet-500/10'
