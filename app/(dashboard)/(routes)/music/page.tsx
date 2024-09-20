@@ -97,9 +97,9 @@ const MusicGenerationPage = () => {
                             label="No music generated yet. Genia is resting."
                         />
                     )}
-                    <div className="flex flex-col-reverse gap-y-4">
-                        Music
-                    </div>
+                    {music && (
+                        <audio src="{music}" className="w-full mt-8"></audio>
+                    )}
                 </div>
             </div>
         </main>
