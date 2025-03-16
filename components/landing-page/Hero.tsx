@@ -6,7 +6,7 @@ const Hero = () => {
     const words = ["Chatting", "Coding", "Artistic", "Cinematic", "Musical"]
 
     return (
-        <BackgroundLines className="flex items-center justify-center w-full flex-col px-4 text-center">
+        <BackgroundLines className="flex h-screen items-center justify-center w-full flex-col px-4 text-center">
             <div className="flex justify-center items-center my-8">
                 <div className="max-w-[89vw] md:max-w-2xl lg:max-w-[70vw] flex flex-col items-center justify-center">
                     <p className="uppercase tracking-widest text-xs text-center text-blue-100 max-w-80 cursor-pointer inline-flex justify-center items-center">
