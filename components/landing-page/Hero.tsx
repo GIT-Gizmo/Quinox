@@ -18,7 +18,7 @@ const Hero = () => {
                         Unleash the <FlipWords words={words} className="text-purple-500 text-center" /> Power of AI
                     </h1>
 
-                    <p className="text-center md:tracking-wider mb-4 text-sm md:text-lg lg:text-2xl text-zinc-400">Meet your new digital best buddy that never sleeps, never eats, and does not require coffee breaks</p>
+                    <p className="text-center md:tracking-wider mb-4 text-sm md:text-lg lg:text-2xl text-zinc-400">Meet your digital buddy that never sleeps, never eats, and does not require coffee breaks</p>
                 </div>
             </div>
         </BackgroundLines>
