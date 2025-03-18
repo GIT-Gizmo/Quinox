@@ -104,7 +104,7 @@ const VideoGenerationPage = () => {
                     )}
                     {!video && !isLoading && (
                         <Empty
-                            label="No video generated yet. Quinox is resting."
+                            label="No video generated yet. Quinox is relaxing."
                         />
                     )}
                     {video && (
