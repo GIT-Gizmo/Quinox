@@ -1,11 +1,11 @@
 "use client"
 
 import { cn } from "@/lib/utils";
-import { useAuth } from "@clerk/nextjs"
 import { Montserrat } from "next/font/google"
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "../ui/button";
+import { useAuth } from "@/hooks/useAuth";
 
 const font = Montserrat({
     weight: "600",
@@ -13,7 +13,7 @@ const font = Montserrat({
 });
 
 const Navbar = () => {
-    const { isSignedIn } = useAuth();
+    const { isAuthenticated } = useAuth();
 
     return (
         <nav className='p-4 bg-transparent flex items-center justify-between lg:mx-6 relative z-[9999]'>
@@ -32,7 +32,7 @@ const Navbar = () => {
             </Link>
 
             <div className="flex items-center gap-x-2">
-                <Link href={isSignedIn ? "/dashboard" : "/sign-up"}>
+                <Link href={isAuthenticated ? "/dashboard" : "/sign-up"}>
                     <Button className="bg-purple-500">
                         Get Started
                     </Button>
