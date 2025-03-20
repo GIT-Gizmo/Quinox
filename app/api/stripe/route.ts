@@ -1,4 +1,5 @@
-import { auth, currentUser } from "@clerk/nextjs/server"
+import { createServerClient } from '@supabase/ssr';
+import { cookies } from 'next/headers';
 import { NextResponse } from "next/server"
 
 import prismadb from "@/lib/prismadb"
@@ -9,10 +10,17 @@ const settingsUrl = absoluteUrl("/subscription")
 
 export async function GET() {
     try {
-        const { userId } = auth();
-        const user = await currentUser();
+        const cookieStore = cookies();
+        const supabase = createServerClient(
+            process.env.NEXT_PUBLIC_SUPABASE_URL!,
+            process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+            { cookies: { get: name => cookieStore.get(name)?.value } }
+        );
+        const { data: { session } } = await supabase.auth.getSession();
+        const userId = session?.user.id;
+        const userEmail = session?.user.email;
 
-        if (!userId || !user) {
+        if (!userId || !userEmail) {
             return new NextResponse("Unathorized access", { status: 400 });
         }
 
@@ -35,7 +43,7 @@ export async function GET() {
             payment_method_types: ["card"],
             mode: "subscription",
             billing_address_collection: "auto",
-            customer_email: user.emailAddresses[0].emailAddress,
+            customer_email: userEmail,
             line_items: [
                 {
                     price_data: {

@@ -1,15 +1,16 @@
-import { useUser } from "@clerk/nextjs"
+import { useAuth } from '@/hooks/useAuth';
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 
 export const UserAvatar = () => {
-    const { user } = useUser();
+    const { user } = useAuth();
+
+    const userInitial = user?.email?.charAt(0).toUpperCase() || "U";
 
     return (
         <Avatar className="h-8 w-8">
-            <AvatarImage src={user?.imageUrl} />
+            <AvatarImage src={user?.user_metadata?.avatar_url} />
             <AvatarFallback>
-                {user?.firstName?.charAt(0)}
-                {user?.lastName?.charAt(0)}
+                {userInitial}
             </AvatarFallback>
         </Avatar>
     )

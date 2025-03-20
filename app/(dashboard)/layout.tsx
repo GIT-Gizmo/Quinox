@@ -1,9 +1,8 @@
 import React from 'react'
-import { UserButton } from '@clerk/nextjs';
 import { DashboardSidebar } from '@/components/Sidebar';
 import { getApiLimitCount } from '@/lib/api-limit';
 import { checkSubscription } from '@/lib/subscription';
-
+import { UserNav } from '@/components/UserNav';
 
 const DashboardLayout = async ({ children }: {
     children: React.ReactNode
@@ -15,7 +14,7 @@ const DashboardLayout = async ({ children }: {
         <main>
             <div className='h-full relative'>
                 <div className="absolute right-0 top-0 hidden md:flex w-full items-center justify-end p-4 md:pl-72">
-                    <UserButton />
+                    <UserNav />
                 </div>
                 <DashboardSidebar apiLimitCount={apiLimitCount} isPremium={isPremium}>
                     {children}

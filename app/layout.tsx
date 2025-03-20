@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import Script from "next/script"
 import "./globals.css";
-import { ClerkProvider } from "@clerk/nextjs";
+import { AuthProvider } from '@/hooks/useAuth';
 import { ModalProvider } from "@/components/ModalProvider";
 import { ToastProvider } from "@/components/Toast";
 
@@ -19,16 +19,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <ClerkProvider afterSignOutUrl="/">
-      <html lang="en">
-        <body className={inter.className}>
-          <ToastProvider>
-            <ModalProvider />
+    <html lang="en">
+      <body className={inter.className}>
+        <ToastProvider>
+          <ModalProvider />
+          <AuthProvider>
             {children}
-          </ToastProvider>
-        </body>
+          </AuthProvider>
+        </ToastProvider>
         <Script id="chatway" strategy="lazyOnload" src="https://cdn.chatway.app/widget.js?id=sT8Dxxpw9QsB" />
-      </html>
-    </ClerkProvider>
+      </body>
+    </html >
   );
 }

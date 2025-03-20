@@ -1,11 +1,19 @@
 "use server"
 
-import { auth } from "@clerk/nextjs/server"
+import { createServerClient } from '@supabase/ssr';
+import { cookies } from 'next/headers';
 import prismadb from "./prismadb"
 import { MAX_FREE_COUNTS } from "@/constants"
 
 export const increaseApiLimit = async () => {
-    const { userId } = auth();
+    const cookieStore = cookies();
+    const supabase = createServerClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+        { cookies: { get: name => cookieStore.get(name)?.value } }
+    );
+    const { data: { session } } = await supabase.auth.getSession();
+    const userId = session?.user.id;
 
     if (!userId) {
         return;
@@ -30,7 +38,14 @@ export const increaseApiLimit = async () => {
 }
 
 export const checkApiLimit = async () => {
-    const { userId } = auth();
+    const cookieStore = cookies();
+    const supabase = createServerClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+        { cookies: { get: name => cookieStore.get(name)?.value } }
+    );
+    const { data: { session } } = await supabase.auth.getSession();
+    const userId = session?.user.id;
 
     if (!userId) {
         return false
@@ -48,7 +63,14 @@ export const checkApiLimit = async () => {
 }
 
 export const getApiLimitCount = async () => {
-    const { userId } = auth()
+    const cookieStore = cookies();
+    const supabase = createServerClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+        { cookies: { get: name => cookieStore.get(name)?.value } }
+    );
+    const { data: { session } } = await supabase.auth.getSession();
+    const userId = session?.user.id;
 
     if (!userId) {
         return 0
