@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -14,6 +14,8 @@ export function SignUpForm() {
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
     const router = useRouter()
+    const searchParams = useSearchParams()
+    const redirectedFrom = searchParams.get('redirectedFrom') || '/dashboard'
 
     const handleSignUp = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -25,14 +27,14 @@ export function SignUpForm() {
                 email,
                 password,
                 options: {
-                    emailRedirectTo: `${window.location.origin}/auth/callback`
+                    emailRedirectTo: `${window.location.origin}/auth/callback?redirectedFrom=${encodeURIComponent(redirectedFrom)}`
                 }
             })
 
             if (error) throw error
 
             // Show success message or redirect
-            router.push("/sign-in?message=Check your email to confirm your account")
+            router.push(`/sign-in?message=Check your email to confirm your account&redirectedFrom=${encodeURIComponent(redirectedFrom)}`)
         } catch (error: any) {
             setError(error.message || "Failed to create account")
         } finally {
@@ -48,7 +50,7 @@ export function SignUpForm() {
             const { error } = await supabase.auth.signInWithOAuth({
                 provider: 'google',
                 options: {
-                    redirectTo: `${window.location.origin}/auth/callback`
+                    redirectTo: `${window.location.origin}/auth/callback?redirectedFrom=${encodeURIComponent(redirectedFrom)}`
                 }
             })
 

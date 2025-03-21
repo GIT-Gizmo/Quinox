@@ -1,7 +1,7 @@
 "use client"
 
-import { useState } from "react"
-import { useRouter } from "next/navigation"
+import { useState, useEffect } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -13,19 +13,72 @@ export function SignInForm() {
     const [password, setPassword] = useState("")
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
+    const [success, setSuccess] = useState<string | null>(null)
     const router = useRouter()
+    const searchParams = useSearchParams()
+    const redirectedFrom = searchParams.get('redirectedFrom') || '/dashboard'
+    const message = searchParams.get('message')
+    const errorMsg = searchParams.get('error')
+
+    // Check if user is already logged in
+    useEffect(() => {
+        const checkSession = async () => {
+            const { data: { session } } = await supabase.auth.getSession()
+            if (session) {
+                // User is already logged in, redirect to dashboard
+                router.push('/dashboard')
+            }
+        }
+        checkSession()
+    }, [router])
+
+    // Show error message from URL params
+    useEffect(() => {
+        if (errorMsg) {
+            setError(decodeURIComponent(errorMsg))
+        }
+    }, [errorMsg])
+
+    useEffect(() => {
+        if (message) {
+            setSuccess(message)
+        }
+    }, [message])
 
     const handleSignIn = async (e: React.FormEvent) => {
         e.preventDefault()
         setLoading(true)
         setError(null)
+        setSuccess(null)
 
         try {
-            const { error } = await supabase.auth.signInWithPassword({ email, password })
+            // Clear existing sessions before signing in
+            await supabase.auth.signOut()
+
+            const { data, error } = await supabase.auth.signInWithPassword({
+                email,
+                password
+            })
+
             if (error) throw error
-            router.push("/dashboard")
-            router.refresh()
+
+            // Show success message
+            setSuccess("Login successful! Redirecting...")
+
+            // Check if we have a user and session
+            if (data.user && data.session) {
+                // Successful login, explicitly set session and redirect
+                console.log("Login successful, redirecting to:", redirectedFrom)
+
+                setTimeout(() => {
+                    router.push(redirectedFrom)
+                    router.refresh()
+                }, 500) // Small delay to allow session to be established
+            } else {
+                throw new Error("No user or session returned from login")
+            }
         } catch (error: any) {
+            console.error("Login error:", error)
             setError(error.message || "Failed to sign in")
         } finally {
             setLoading(false)
@@ -40,7 +93,7 @@ export function SignInForm() {
             const { error } = await supabase.auth.signInWithOAuth({
                 provider: 'google',
                 options: {
-                    redirectTo: `${window.location.origin}/auth/callback`
+                    redirectTo: `${window.location.origin}/auth/callback?redirectedFrom=${encodeURIComponent(redirectedFrom)}`
                 }
             })
 
@@ -58,12 +111,23 @@ export function SignInForm() {
                 <p className="mt-2 text-sm text-gray-500">
                     Sign in to your account to continue
                 </p>
+                {redirectedFrom !== '/dashboard' && (
+                    <p className="mt-2 text-sm text-amber-600 font-medium">
+                        You need to sign in to access {redirectedFrom}
+                    </p>
+                )}
             </div>
 
             <form className="space-y-4" onSubmit={handleSignIn}>
                 {error && (
                     <div className="p-3 bg-red-100 text-red-600 text-sm rounded-md">
                         {error}
+                    </div>
+                )}
+
+                {success && (
+                    <div className="p-3 bg-green-100 text-green-600 text-sm rounded-md">
+                        {success}
                     </div>
                 )}
 
