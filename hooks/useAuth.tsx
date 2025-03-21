@@ -1,7 +1,6 @@
 "use client"
 
 import { createContext, useContext, useEffect, useState } from "react"
-import { useRouter } from "next/navigation"
 import { supabase } from "@/lib/supabase"
 import { User } from "@supabase/supabase-js"
 
@@ -22,39 +21,52 @@ const AuthContext = createContext<AuthContextProps>({
 export function AuthProvider({ children }: { children: React.ReactNode }) {
     const [user, setUser] = useState<User | null>(null)
     const [isLoading, setIsLoading] = useState(true)
-    const router = useRouter()
 
+    // Improved session handling
     useEffect(() => {
-        const getSession = async () => {
-            const { data: { session } } = await supabase.auth.getSession()
-            setUser(session?.user || null)
-            setIsLoading(false)
+        const getInitialSession = async () => {
+            try {
+                // Get initial session
+                const { data: { session }, error } = await supabase.auth.getSession()
+
+                if (error) {
+                    console.error("Auth session error:", error)
+                    setIsLoading(false)
+                    return
+                }
+
+                // Set user if we have a session
+                setUser(session?.user || null)
+            } catch (err) {
+                console.error("Unexpected error in auth:", err)
+            } finally {
+                setIsLoading(false)
+            }
         }
 
-        getSession()
+        getInitialSession()
 
-        const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-            setUser(session?.user || null)
-            setIsLoading(false)
-
-            if (event === "SIGNED_IN") {
-                router.refresh()
+        // Listen for auth changes
+        const { data: { subscription } } = supabase.auth.onAuthStateChange(
+            (_event, session) => {
+                setUser(session?.user || null)
+                setIsLoading(false)
             }
+        )
 
-            if (event === "SIGNED_OUT") {
-                router.refresh()
-            }
-        })
-
+        // Cleanup subscription
         return () => {
             subscription.unsubscribe()
         }
-    }, [router])
+    }, [])
 
     const signOut = async () => {
-        await supabase.auth.signOut()
-        setUser(null)
-        router.push("/")
+        try {
+            await supabase.auth.signOut()
+            setUser(null)
+        } catch (error) {
+            console.error("Error signing out:", error)
+        }
     }
 
     return (
