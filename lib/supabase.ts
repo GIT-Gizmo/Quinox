@@ -1,46 +1,24 @@
-import { createClient } from '@supabase/supabase-js'
+import { createClientComponentClient } from '@supabase/auth-helpers-nextjs'
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-
-if (!supabaseUrl || !supabaseAnonKey) {
-    throw new Error('Missing Supabase environment variables. Please check your .env.local file.')
-}
-
-// Configure Supabase client with enhanced persistence settings
-export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-    auth: {
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: true,
-        storageKey: 'supabase.auth.token',
-        // Set longer-lived cookies
-        storage: {
-            getItem: (key) => {
-                if (typeof window !== 'undefined') {
-                    return JSON.parse(window.localStorage.getItem(key) || 'null')
-                }
-                return null
-            },
-            setItem: (key, value) => {
-                if (typeof window !== 'undefined') {
-                    window.localStorage.setItem(key, JSON.stringify(value))
-                }
-            },
-            removeItem: (key) => {
-                if (typeof window !== 'undefined') {
-                    window.localStorage.removeItem(key)
-                }
-            },
-        },
-    }
-})
+// Create a single instance of the Supabase client to be used across the client components
+export const supabase = createClientComponentClient()
 
 export const getUser = async () => {
-    const { data: { session } } = await supabase.auth.getSession()
-    return session?.user
+    try {
+        const { data: { session } } = await supabase.auth.getSession()
+        return session?.user || null
+    } catch (error) {
+        console.error('Error getting user:', error)
+        return null
+    }
 }
 
 export const signOut = async () => {
-    await supabase.auth.signOut()
+    try {
+        await supabase.auth.signOut()
+        return true
+    } catch (error) {
+        console.error('Error signing out:', error)
+        return false
+    }
 }

@@ -1,37 +1,64 @@
 "use client"
 
-import { useEffect } from 'react'
-import { useRouter } from 'next/navigation'
-import { useAuth } from '@/hooks/useAuth'
-import { Loader } from '@/components/ui/loader'
+import { useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
+import { supabase } from "@/lib/supabase"
+import { LogoSpinner } from "./Loader"
 
 interface RouteGuardProps {
     children: React.ReactNode
 }
 
 export function RouteGuard({ children }: RouteGuardProps) {
-    const { isAuthenticated, isLoading } = useAuth()
     const router = useRouter()
+    const [authorized, setAuthorized] = useState(false)
+    const [loading, setLoading] = useState(true)
 
     useEffect(() => {
-        // Only redirect after loading completes and we know user is not authenticated
-        if (!isLoading && !isAuthenticated) {
-            // Get current path for redirect after login
-            const path = window.location.pathname
-            router.push(`/sign-in?redirectedFrom=${encodeURIComponent(path)}`)
-        }
-    }, [isAuthenticated, isLoading, router])
+        const checkAuth = async () => {
+            try {
+                const { data: { session } } = await supabase.auth.getSession()
 
-    // Show loading state while checking authentication
-    if (isLoading) {
+                if (session) {
+                    setAuthorized(true)
+                } else {
+                    setAuthorized(false)
+                    const currentPath = window.location.pathname
+                    router.replace(`/sign-in?redirectedFrom=${encodeURIComponent(currentPath)}`)
+                }
+            } catch (error) {
+                console.error('Error checking authentication:', error)
+                setAuthorized(false)
+            } finally {
+                setLoading(false)
+            }
+        }
+
+        // Check auth on mount
+        checkAuth()
+
+        // Setup listener for auth changes
+        const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+            if (event === 'SIGNED_IN' && session) {
+                setAuthorized(true)
+            } else if (event === 'SIGNED_OUT') {
+                setAuthorized(false)
+                router.replace('/sign-in')
+            }
+        })
+
+        return () => {
+            subscription.unsubscribe()
+        }
+    }, [router])
+
+    if (loading) {
         return (
-            <div className="flex h-screen items-center justify-center">
-                <Loader className="h-8 w-8 animate-spin text-purple-500" />
-                <span className="ml-2 text-gray-700">Checking authentication...</span>
+            <div className="flex items-center justify-center min-h-screen">
+                <LogoSpinner size="lg" />
             </div>
         )
     }
 
-    // If authenticated, show children
-    return isAuthenticated ? <>{children}</> : null
+    return authorized ? <>{children}</> : null
 }
