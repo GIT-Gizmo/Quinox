@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { SignInForm } from '@/components/auth/SignInForm'
 import { supabase } from "@/lib/supabase"
-import { LogoSpinner } from '@/components/Loader'
+import { Loader2Icon } from "lucide-react"
 
 export default function Page() {
     const router = useRouter()
@@ -28,7 +28,7 @@ export default function Page() {
     if (loading) {
         return (
             <div className="flex min-h-screen flex-col items-center justify-center">
-                <LogoSpinner size="lg" />
+                <Loader2Icon className="h-4 w-4 animate-spin" />
                 <p className="mt-4 text-sm text-gray-500">Checking authentication...</p>
             </div>
         )

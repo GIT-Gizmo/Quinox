@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { supabase } from "@/lib/supabase"
 import { LogoSpinner } from "./Loader"
+import { Loader2Icon } from "lucide-react"
 
 interface RouteGuardProps {
     children: React.ReactNode
@@ -55,7 +56,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
     if (loading) {
         return (
             <div className="flex items-center justify-center min-h-screen">
-                <LogoSpinner size="lg" />
+                <Loader2Icon className="h-4 w-4 animate-spin" />
             </div>
         )
     }
