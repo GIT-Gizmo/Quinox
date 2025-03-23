@@ -4,7 +4,12 @@ import type { NextRequest } from 'next/server';
 
 export async function middleware(request: NextRequest) {
     const res = NextResponse.next();
+
+    // Create a Supabase client configured to use cookies
     const supabase = createMiddlewareClient({ req: request, res });
+
+    // Refresh session if expired - necessary for proper server-side auth
+    await supabase.auth.getSession();
 
     // Check if we're on a protected route
     const protectedRoutes = ['/dashboard', '/video', '/subscription', '/conversation', '/image', '/music', '/code'];
@@ -13,7 +18,7 @@ export async function middleware(request: NextRequest) {
         request.nextUrl.pathname.startsWith(`${route}/`)
     );
 
-    // Get session
+    // Get session after potential refresh
     const { data: { session } } = await supabase.auth.getSession();
 
     // If on a protected route and no session, redirect to sign-in
@@ -44,6 +49,7 @@ export const config = {
         '/music/:path*',
         '/code/:path*',
         '/sign-in/:path*',
-        '/sign-up/:path*'
+        '/sign-up/:path*',
+        '/api/:path*'  // Include API routes in middleware to ensure auth
     ],
 };
