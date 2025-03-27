@@ -91,7 +91,7 @@ const MusicGenerationPage = () => {
                                 )}
                             />
                             <Button className="col-span-12 lg:col-span-2 w-full bg-violet-500 hover:bg-violet-500/10" disabled={isLoading}>
-                                Summon the tunes
+                                Summon the melody
                             </Button>
                         </form>
                     </Form>

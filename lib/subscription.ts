@@ -1,18 +1,13 @@
-import { createServerClient } from '@supabase/ssr';
-import { cookies } from 'next/headers';
+import { cookies } from 'next/headers'
+import { createServerComponentClient } from '@supabase/auth-helpers-nextjs'
 import prismadb from "@/lib/prismadb"
 
 const DAYS_IN_MS = 86_400_000;
 
 export const checkSubscription = async () => {
-    const cookieStore = cookies();
-    const supabase = createServerClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-        { cookies: { get: name => cookieStore.get(name)?.value } }
-    );
-    const { data: { session } } = await supabase.auth.getSession();
-    const userId = session?.user.id;
+    const supabase = createServerComponentClient({ cookies })
+    const { data: { user } } = await supabase.auth.getUser()
+    const userId = user?.id
 
     if (!userId) {
         return false

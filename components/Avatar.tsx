@@ -1,16 +1,14 @@
-import { useAuth } from '@/hooks/useAuth';
+import { useAuth } from "@/app/supabase/provider"
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 
 export const UserAvatar = () => {
     const { user } = useAuth();
 
-    const userInitial = user?.email?.charAt(0).toUpperCase() || "U";
-
     return (
         <Avatar className="h-8 w-8">
             <AvatarImage src={user?.user_metadata?.avatar_url} />
             <AvatarFallback>
-                {userInitial}
+                {user?.email?.charAt(0)}
             </AvatarFallback>
         </Avatar>
     )

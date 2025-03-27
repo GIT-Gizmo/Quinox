@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import * as z from "zod"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -11,7 +11,6 @@ import { MessageSquare } from 'lucide-react'
 import { usePremiumModal } from '@/hooks/use-premium-modal'
 import { cn } from "@/lib/utils"
 import { formSchema } from "./constants"
-import { supabase } from "@/lib/supabase"
 
 import { Form, FormControl, FormField, FormItem } from "@/components/ui/form"
 import { Button } from "@/components/ui/button"
@@ -33,23 +32,6 @@ const ConversationPage = () => {
     const [messages, setMessages] = useState<Message[]>([])
     const premiumModal = usePremiumModal()
     const { showErrorToast } = useToast();
-    const [sessionReady, setSessionReady] = useState(false);
-
-    // Ensure the session is ready before making API calls
-    useEffect(() => {
-        const checkSession = async () => {
-            const { data } = await supabase.auth.getSession();
-            if (!data.session) {
-                // If no session, redirect to login
-                router.push('/sign-in');
-            } else {
-                // Session is valid
-                setSessionReady(true);
-            }
-        };
-
-        checkSession();
-    }, [router]);
 
     const form = useForm<z.infer<typeof formSchema>>(
         {
@@ -64,41 +46,30 @@ const ConversationPage = () => {
 
     const onSubmit = async (values: z.infer<typeof formSchema>) => {
         try {
-            // Add user message to the chat
             const userMessage: Message = {
                 role: "user",
                 content: values.prompt,
             }
 
             const newMessages = [...messages, userMessage];
-            setMessages(newMessages);
 
-            // Make API call with proper error handling
             const response = await axios.post("/api/conversation", {
                 messages: values.prompt,
             });
 
-            // Add AI response to the chat
             const aiMessage: Message = {
                 role: "assistant",
                 content: response.data.content,
             }
 
             setMessages([...newMessages, aiMessage]);
+
             form.reset();
         } catch (error: any) {
             if (error?.response?.status === 403) {
                 premiumModal.onOpen();
-            } else if (error?.response?.status === 401) {
-                showErrorToast('Your session has expired. Please sign in again.');
-                // Force refresh the auth session
-                await supabase.auth.refreshSession();
-                const { data } = await supabase.auth.getSession();
-                if (!data.session) {
-                    router.push('/sign-in');
-                }
             } else {
-                console.error("API Error:", error);
+                console.log(error);
                 showErrorToast('An error occurred. Check your internet connection.');
             }
         } finally {
@@ -119,7 +90,8 @@ const ConversationPage = () => {
                 <div>
                     <Form {...form}>
                         <form
-                            onSubmit={form.handleSubmit(onSubmit)}
+                            onSubmit={form.handleSubmit(onSubmit)
+                            }
                             className="rounded-lg border w-full p-4 px-3 md:px-6 focus-within:shadow-sm grid grid-cols-12 gap-2"
                         >
                             <FormField
@@ -129,7 +101,7 @@ const ConversationPage = () => {
                                         <FormControl className="m-0 p-0">
                                             <Input
                                                 className="border-0 outline-none focus-visible:ring-transparent"
-                                                disabled={isLoading || !sessionReady}
+                                                disabled={isLoading}
                                                 placeholder="What is a banana's life goal?"
                                                 {...field}
                                             />
@@ -137,10 +109,7 @@ const ConversationPage = () => {
                                     </FormItem>
                                 )}
                             />
-                            <Button
-                                className="col-span-12 lg:col-span-2 w-full bg-violet-500 hover:bg-violet-500/10"
-                                disabled={isLoading || !sessionReady}
-                            >
+                            <Button className="col-span-12 lg:col-span-2 w-full bg-violet-500 hover:bg-violet-500/10" disabled={isLoading}>
                                 Chat
                             </Button>
                         </form>
@@ -162,8 +131,7 @@ const ConversationPage = () => {
                             <div
                                 key={index}
                                 className={cn(
-                                    "p-8 w-full flex items-start gap-x-8 rounded-lg",
-                                    message.role === "user" ? "bg-white/10 border-black/10" : "bg-black/10"
+                                    "p-8 w-full flex items-start gap-x-8 rounded-lg", message.role === "user" ? "bg-white/10 border-black/10" : "bg-black/10"
                                 )}
                             >
                                 {message.role === "user" ? <UserAvatar /> : <AIAvatar />}

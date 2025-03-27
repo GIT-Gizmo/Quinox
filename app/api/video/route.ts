@@ -1,6 +1,6 @@
 // Replicate Riffusion API
-import { createServerClient } from '@supabase/ssr';
-import { cookies } from 'next/headers';
+import { createRouteHandlerClient } from '@supabase/auth-helpers-nextjs'
+import { cookies } from 'next/headers'
 import { NextResponse } from "next/server";
 import Replicate from "replicate";
 
@@ -12,21 +12,14 @@ const replicate = new Replicate({
 });
 
 export async function POST(req: Request) {
-    const cookieStore = cookies();
-    const supabase = createServerClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-        { cookies: { get: name => cookieStore.get(name)?.value } }
-    );
-    const { data: { session } } = await supabase.auth.getSession();
-    const userId = session?.user.id;
-
+    const supabase = createRouteHandlerClient({ cookies })
+    const { data: { user } } = await supabase.auth.getUser()
     const body = await req.json()
     const { prompt } = body
 
     try {
-        if (!userId) {
-            return new NextResponse("Unathorized, please login.", { status: 401 });
+        if (!user?.id) {
+            return new NextResponse("Unauthorized, please login.", { status: 401 });
         }
 
         if (!replicate) {
