@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { UserButton } from "@/components/UserButton"; // Update import
 import { Code2, ImageIcon, LayoutDashboard, MessageSquare, Music4, VideoIcon, Settings, ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
 import Link from "next/link";
@@ -10,7 +11,6 @@ import { Sidebar, SidebarBody, SidebarLink } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
 import LimitCounter from "@/components/LimitCounter";
 import CircleProgressBar from "@/components/ui/circle-progress-bar";
-import { UserNav } from "@/components/UserNav";
 
 interface CounterProps {
     apiLimitCount: number;
@@ -88,7 +88,7 @@ export function DashboardSidebar({ apiLimitCount, isPremium, children }: Counter
                             link={{
                                 label: "Profile",
                                 href: "",
-                                icon: <UserNav />
+                                icon: <UserButton user={null} /> // Update UserButton usage
                             }}
                             className='md:hidden'
                         />

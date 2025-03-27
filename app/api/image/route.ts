@@ -1,6 +1,6 @@
 import axios from "axios"
-import { createServerClient } from '@supabase/ssr';
-import { cookies } from 'next/headers';
+import { createRouteHandlerClient } from '@supabase/auth-helpers-nextjs'
+import { cookies } from 'next/headers'
 import { NextResponse } from "next/server";
 
 import { increaseApiLimit, checkApiLimit } from "@/lib/api-limit";
@@ -9,15 +9,8 @@ import { checkSubscription } from "@/lib/subscription";
 const apiKey = process.env.RAPID_API_KEY
 
 export async function POST(req: Request) {
-    const cookieStore = cookies();
-    const supabase = createServerClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-        { cookies: { get: name => cookieStore.get(name)?.value } }
-    );
-    const { data: { session } } = await supabase.auth.getSession();
-    const userId = session?.user.id;
-
+    const supabase = createRouteHandlerClient({ cookies })
+    const { data: { user } } = await supabase.auth.getUser()
     const body = await req.json()
     const { prompt } = body
 
@@ -39,7 +32,7 @@ export async function POST(req: Request) {
     };
 
     try {
-        if (!userId) {
+        if (!user?.id) {
             return new NextResponse("Unauthorized, please login.", { status: 401 });
         }
 

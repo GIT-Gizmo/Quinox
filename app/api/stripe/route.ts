@@ -1,7 +1,6 @@
-import { createServerClient } from '@supabase/ssr';
-import { cookies } from 'next/headers';
+import { createRouteHandlerClient } from '@supabase/auth-helpers-nextjs'
+import { cookies } from 'next/headers'
 import { NextResponse } from "next/server"
-
 import prismadb from "@/lib/prismadb"
 import { stripe } from "@/lib/stripe"
 import { absoluteUrl } from "@/lib/utils"
@@ -10,22 +9,15 @@ const settingsUrl = absoluteUrl("/subscription")
 
 export async function GET() {
     try {
-        const cookieStore = cookies();
-        const supabase = createServerClient(
-            process.env.NEXT_PUBLIC_SUPABASE_URL!,
-            process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-            { cookies: { get: name => cookieStore.get(name)?.value } }
-        );
-        const { data: { session } } = await supabase.auth.getSession();
-        const userId = session?.user.id;
-        const userEmail = session?.user.email;
+        const supabase = createRouteHandlerClient({ cookies })
+        const { data: { user } } = await supabase.auth.getUser()
 
-        if (!userId || !userEmail) {
-            return new NextResponse("Unathorized access", { status: 400 });
+        if (!user?.id || !user) {
+            return new NextResponse("Unauthorized access", { status: 400 });
         }
 
         const userSubscription = await prismadb.userSubscription.findUnique({
-            where: { userId }
+            where: { userId: user.id }
         });
 
         if (userSubscription && userSubscription.stripeCustomerId) {
@@ -43,7 +35,7 @@ export async function GET() {
             payment_method_types: ["card"],
             mode: "subscription",
             billing_address_collection: "auto",
-            customer_email: userEmail,
+            customer_email: user.email,
             line_items: [
                 {
                     price_data: {
@@ -61,7 +53,7 @@ export async function GET() {
                 }
             ],
             metadata: {
-                userId,
+                userId: user.id,
             },
         })
 

@@ -5,7 +5,7 @@ import { Montserrat } from "next/font/google"
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "../ui/button";
-import { useAuth } from "@/hooks/useAuth";
+import { useAuth } from "@/app/supabase/provider";
 
 const font = Montserrat({
     weight: "600",
@@ -13,7 +13,7 @@ const font = Montserrat({
 });
 
 const Navbar = () => {
-    const { isAuthenticated } = useAuth();
+    const { user } = useAuth();
 
     return (
         <nav className='p-4 bg-transparent flex items-center justify-between lg:mx-6 relative z-[9999]'>
@@ -32,9 +32,9 @@ const Navbar = () => {
             </Link>
 
             <div className="flex items-center gap-x-2">
-                <Link href={isAuthenticated ? "/dashboard" : "/sign-up"}>
+                <Link href={user ? "/dashboard" : "/sign-in"}>
                     <Button className="bg-purple-500">
-                        Get Started
+                        {user ? 'Dashboard' : 'Get Started'}
                     </Button>
                 </Link>
             </div>
