@@ -16,21 +16,14 @@ export async function POST(req: Request) {
     const { messages } = body
 
     const options = {
-        method: 'POST',
-        url: 'https://chatgpt-best-price.p.rapidapi.com/v1/chat/completions',
+        method: 'GET',
+        url: 'https://gemini-ai-api.p.rapidapi.com/api001',
+        params: {
+            prompt: messages
+        },
         headers: {
             'x-rapidapi-key': apiKey,
-            'x-rapidapi-host': 'chatgpt-best-price.p.rapidapi.com',
-            'Content-Type': 'application/json'
-        },
-        data: {
-            model: 'gpt-4o-mini',
-            messages: [
-                {
-                    role: 'user',
-                    content: messages,
-                }
-            ]
+            'x-rapidapi-host': 'gemini-ai-api.p.rapidapi.com'
         }
     };
 
@@ -40,7 +33,7 @@ export async function POST(req: Request) {
         }
 
         if (!apiKey) {
-            return new NextResponse("OpenAI API Key is not configured", { status: 500 });
+            return new NextResponse("RapidAPI Key is not configured", { status: 500 });
         }
 
         if (!messages) {
@@ -60,9 +53,44 @@ export async function POST(req: Request) {
             await increaseApiLimit();
         }
 
-        return NextResponse.json(response.data.choices[0].message);
+        // Extract the actual text content from the response
+        let cleanResponse = '';
+
+        if (typeof response.data === 'string') {
+            cleanResponse = response.data;
+        } else if (response.data && response.data.data) {
+            // If the response has a data property (which appears to be the case)
+            cleanResponse = response.data.data;
+        } else if (response.data && response.data.text) {
+            cleanResponse = response.data.text;
+        } else if (response.data && response.data.response) {
+            cleanResponse = response.data.response;
+        } else if (response.data && typeof response.data === 'object') {
+            try {
+                // Try to extract meaningful content from the response object
+                const responseStr = JSON.stringify(response.data);
+                const parsed = JSON.parse(responseStr);
+
+                if (parsed.data) {
+                    cleanResponse = parsed.data;
+                } else {
+                    // If we can't find any text content, just use a friendly message
+                    cleanResponse = "I've processed your request, but I'm having trouble formatting the response.";
+                }
+            } catch (e) {
+                cleanResponse = "I couldn't process that request properly. Please try again.";
+            }
+        }
+
+        console.log("API Response:", response.data); // Log for debugging
+
+        return NextResponse.json({
+            role: "assistant",
+            content: cleanResponse
+        });
 
     } catch (error) {
-        console.error("Conversation", error);
+        console.error("Conversation Error:", error);
+        return new NextResponse("An error occurred while processing your request", { status: 500 });
     }
 }
