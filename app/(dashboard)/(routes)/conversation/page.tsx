@@ -57,13 +57,17 @@ const ConversationPage = () => {
                 messages: values.prompt,
             });
 
+            // The API route should now return a clean string response
+            const responseContent = typeof response.data.content === 'string'
+                ? response.data.content
+                : 'Sorry, I could not generate a proper response.';
+
             const aiMessage: Message = {
                 role: "assistant",
-                content: response.data.content,
+                content: responseContent
             }
 
             setMessages([...newMessages, aiMessage]);
-
             form.reset();
         } catch (error: any) {
             if (error?.response?.status === 403) {
@@ -132,12 +136,11 @@ const ConversationPage = () => {
                                 key={index}
                                 className={cn(
                                     "p-8 w-full flex items-start gap-x-8 rounded-lg", message.role === "user" ? "bg-white/10 border-black/10" : "bg-black/10"
-                                )}
-                            >
+                                )}>
                                 {message.role === "user" ? <UserAvatar /> : <AIAvatar />}
-                                <p className="text-sm text-zinc-300">
+                                <pre className="text-sm text-zinc-300 whitespace-pre-wrap overflow-auto font-sans w-full">
                                     {message.content}
-                                </p>
+                                </pre>
                             </div>
                         ))}
                     </div>
