@@ -1,6 +1,5 @@
 "use client"
 
-import { cn } from "@/lib/utils";
 import { Montserrat } from "next/font/google"
 import Image from "next/image";
 import Link from "next/link";
@@ -16,29 +15,34 @@ const Navbar = () => {
     const { user } = useAuth();
 
     return (
-        <nav className='p-4 bg-transparent flex items-center justify-between lg:mx-6 relative z-[9999]'>
-            <Link href="/" className="flex items-center">
-                <div className="relative h-8 w-8 mr-4">
-                    <Image
-                        src="/assets/logo.png"
-                        alt="Logo"
-                        fill
-                    />
+        <header className="py-4 px-6 border-b-[0.5px] border-slate-800">
+            <nav className="container mx-auto flex justify-between items-center">
+                <div className="flex items-center gap-2">
+                    <div className="relative rounded-full w-8 h-8 bg-primary flex items-center justify-center">
+                        <Image
+                            src="/assets/logo.png"
+                            alt="Logo"
+                            fill
+                        />
+                    </div>
+                    <h1 className="text-xl text-white font-bold">Quinox <span className="text-primary">AI</span></h1>
                 </div>
 
-                <h1 className={cn("text-2xl font-bold text-white", font.className)}>
-                    Quinox
-                </h1>
-            </Link>
+                <nav className="hidden md:flex gap-6 items-center text-neutral-200">
+                    <a href="#features" className="text-sm hover:text-primary transition-colors">Features</a>
+                    <a href="#pricing" className="text-sm hover:text-primary transition-colors">Pricing</a>
+                    <a href="#faq" className="text-sm hover:text-primary transition-colors">FAQ</a>
+                </nav>
 
-            <div className="flex items-center gap-x-2">
-                <Link href={user ? "/dashboard" : "/sign-in"}>
-                    <Button className="bg-purple-500">
-                        {user ? 'Dashboard' : 'Get Started'}
-                    </Button>
-                </Link>
-            </div>
-        </nav>
+                <div className="flex items-center gap-4">
+                    <Link href={user ? "/dashboard" : "/sign-in"}>
+                        <Button className="bg-purple-500">
+                            {user ? 'Dashboard' : 'Get Started'}
+                        </Button>
+                    </Link>
+                </div>
+            </nav>
+        </header>
     )
 }
 
