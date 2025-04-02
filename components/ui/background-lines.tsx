@@ -17,12 +17,16 @@ export const BackgroundLines = ({
     return (
         <div
             className={cn(
-                "h-[20rem] md:h-screen w-full",
+                "h-[20rem] md:h-screen w-full relative",
                 className
             )}
         >
-            <SVG svgOptions={svgOptions} />
-            {children}
+            <div className="absolute inset-0 z-0">
+                <SVG svgOptions={svgOptions} />
+            </div>
+            <div className="relative z-10">
+                {children}
+            </div>
         </div>
     );
 };
