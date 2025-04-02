@@ -13,7 +13,7 @@ const Hero = () => {
 
     return (
         <>
-            <BackgroundLines className="flex h-screen items-center justify-center w-full flex-col px-4 text-center">
+            <BackgroundLines className="flex h-screen items-center justify-center w-full flex-col px-4 text-center pt-16">
                 <section className="pt-20 px-6">
                     <div className="container mx-auto text-center">
                         <div className="inline-flex items-center bg-primary/10 rounded-full px-3 py-1 mb-6 text-primary text-sm font-medium">
