@@ -82,8 +82,6 @@ export async function POST(req: Request) {
             }
         }
 
-        console.log("API Response:", response.data); // Log for debugging
-
         return NextResponse.json({
             role: "assistant",
             content: cleanResponse
