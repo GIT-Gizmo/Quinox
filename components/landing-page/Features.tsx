@@ -57,13 +57,13 @@ const Features = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
                     {features.map((feature, index) => (
-                        <Card key={index} className="bg-netral-800/50 backdrop-blur-sm border">
+                        <Card key={index} className="bg-primary/30 backdrop-blur-sm border">
                             <CardHeader>
                                 {feature.icon}
                                 <CardTitle className="text-secondary mt-4">{feature.title}</CardTitle>
                             </CardHeader>
                             <CardContent>
-                                <CardDescription className="text-sm text-neutral-400">
+                                <CardDescription className="text-sm text-neutral-300">
                                     {feature.description}
                                 </CardDescription>
                             </CardContent>
@@ -81,7 +81,7 @@ const Features = () => {
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                         {benefits.map((benefit, index) => (
                             <div key={index} className="flex flex-col items-center text-center">
-                                <div className="mb-4 p-3 rounded-full bg-muted/50">
+                                <div className="mb-4 p-3 rounded-full bg-muted/90">
                                     {benefit.icon}
                                 </div>
                                 <h4 className="text-secondary text-xl font-medium mb-2">{benefit.title}</h4>

@@ -9,7 +9,6 @@ import { useRouter } from "next/navigation"
 import ReactMarkdown from 'react-markdown'
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
 import { atomDark } from 'react-syntax-highlighter/dist/esm/styles/prism'
-import { CopyToClipboard } from 'react-copy-to-clipboard';
 import { Code, Copy, Check } from 'lucide-react'
 
 import { usePremiumModal } from '@/hooks/use-premium-modal'
@@ -83,8 +82,15 @@ const CodeGenerationPage = () => {
     }
 
     const handleCopy = (content: string) => {
-        setCopied(content);
-        setTimeout(() => setCopied(null), 2000);
+        navigator.clipboard.writeText(content)
+            .then(() => {
+                setCopied(content);
+                setTimeout(() => setCopied(null), 2000);
+            })
+            .catch(err => {
+                console.error('Failed to copy: ', err);
+                showErrorToast('Failed to copy to clipboard');
+            });
     };
 
     return (
@@ -142,8 +148,7 @@ const CodeGenerationPage = () => {
                                 key={index}
                                 className={cn(
                                     "w-full flex items-start gap-x-1 rounded-lg", message.role === "user" ? "gap-x-8 py-8 bg-black/10 border-black/10" : ""
-                                )}
-                            >
+                                )}>
                                 {message.role === "user" ? <UserAvatar /> : <AIAvatar />}
                                 <div className="w-full text-sm flex-1 overflow-hidden">
                                     {message.role === "user" ? (
@@ -166,14 +171,13 @@ const CodeGenerationPage = () => {
                                                             >
                                                                 {codeContent}
                                                             </SyntaxHighlighter>
-                                                            <CopyToClipboard text={codeContent} onCopy={() => handleCopy(codeContent)}>
-                                                                <button
-                                                                    className="absolute top-2 right-2 p-1 text-xs bg-gray-800 text-white rounded"
-                                                                    aria-label="Copy code to clipboard"
-                                                                >
-                                                                    {copied === codeContent ? <Check size={16} /> : <Copy size={16} />}
-                                                                </button>
-                                                            </CopyToClipboard>
+                                                            <button
+                                                                className="absolute top-2 right-2 p-1 text-xs bg-gray-800 text-white rounded"
+                                                                aria-label="Copy code to clipboard"
+                                                                onClick={() => handleCopy(codeContent)}
+                                                            >
+                                                                {copied === codeContent ? <Check size={16} /> : <Copy size={16} />}
+                                                            </button>
                                                         </div>
                                                     ) : (
                                                         <code {...props} className={className}>

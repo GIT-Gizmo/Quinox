@@ -33,7 +33,7 @@ const Navbar = () => {
     }, []);
 
     return (
-        <header className={`py-4 px-6 border-b-[0.5px] border-slate-800 fixed top-0 left-0 right-0 w-full z-50 transition-all duration-300 ${isScrolled ? 'bg-background/90 backdrop-blur-sm' : ''}`}>
+        <header className={`py-4 px-6 border-b-[0.5px] border-slate-800 fixed top-0 left-0 right-0 w-full z-50 transition-all duration-300 ${isScrolled ? 'bg-[#000319]/90 backdrop-blur-sm' : ''}`}>
             <nav className="container mx-auto flex justify-between items-center">
                 <div className="flex items-center gap-2">
                     <div className="relative rounded-full w-8 h-8 bg-primary flex items-center justify-center">
@@ -73,7 +73,7 @@ const Navbar = () => {
 
             {/* Mobile Navigation */}
             {isMenuOpen && (
-                <div className="md:hidden bg-background/95 backdrop-blur-sm py-4 px-6 absolute top-full left-0 w-full border-b border-slate-800">
+                <div className="md:hidden bg-[#000319]/95 backdrop-blur-sm py-4 px-6 absolute top-full left-0 w-full border-b border-slate-800">
                     <nav className="flex flex-col gap-4 text-neutral-200">
                         <a href="#features" className="text-sm hover:text-primary transition-colors py-2">Features</a>
                         <a href="#pricing" className="text-sm hover:text-primary transition-colors py-2">Pricing</a>
