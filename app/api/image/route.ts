@@ -16,19 +16,13 @@ export async function POST(req: Request) {
 
     const options = {
         method: 'POST',
-        url: 'https://imageai-generator.p.rapidapi.com/image',
+        url: 'https://open-ai21.p.rapidapi.com/texttoimage2',
         headers: {
             'x-rapidapi-key': apiKey,
-            'x-rapidapi-host': 'imageai-generator.p.rapidapi.com',
+            'x-rapidapi-host': 'open-ai21.p.rapidapi.com',
             'Content-Type': 'application/json'
         },
-        data: {
-            negative_prompt: '',
-            prompt: prompt,
-            width: 512,
-            height: 512,
-            hr_scale: 2
-        }
+        data: { text: prompt }
     };
 
     try {
