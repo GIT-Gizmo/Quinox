@@ -24,7 +24,7 @@ import { useToast } from '@/components/Toast';
 
 const ImageGenerationPage = () => {
     const router = useRouter();
-    const [image, setImage] = useState("")
+    const [image, setImage] = useState<string | undefined>(undefined) // Changed initial state and type
     const premiumModal = usePremiumModal()
     const { showErrorToast } = useToast();
 
@@ -41,17 +41,19 @@ const ImageGenerationPage = () => {
 
     const onSubmit = async (values: z.infer<typeof formSchema>) => {
         try {
-
+            setImage(undefined); // Clear previous image
             const response = await axios.post("/api/image", values);
 
             console.log("API response:", response.data);
 
-            if (response.data) {
-                const base64Image = response.data;
-                const imageUrl = `data:image/png;base64,${base64Image}`;
-                setImage(imageUrl);
+            // Extract the image URL from the response
+            const imageUrl = response.data.generated_image;
+
+            if (imageUrl) {
+                setImage(imageUrl); // Set the image URL state
             } else {
-                console.error("Unexpected API response format:", response.data);
+                console.error("Unexpected API response format: Missing 'generated_image'", response.data);
+                showErrorToast('Failed to get image URL from response.');
             }
 
             form.reset();
@@ -67,20 +69,22 @@ const ImageGenerationPage = () => {
         }
     };
 
-    const handleDownload = async (imageUrl: string) => {
+    const handleDownload = async (imageUrl: string | undefined) => { // Added undefined check
+        if (!imageUrl) return; // Prevent download if URL is not set
         try {
-            const response = await fetch(imageUrl);
-            const blob = await response.blob();
-            const blobUrl = window.URL.createObjectURL(blob);
+            // Fetching the image directly via its URL might be blocked by CORS.
+            // A server-side proxy might be needed for reliable downloads.
+            // For now, attempt direct fetch or open in new tab.
             const link = document.createElement('a');
-            link.href = blobUrl;
-            link.download = 'generated-image.png';
+            link.href = imageUrl;
+            link.target = '_blank'; // Open in new tab as fallback
+            link.download = 'generated-image.png'; // Suggest filename
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-            window.URL.revokeObjectURL(blobUrl);
         } catch (error) {
             console.error('Error downloading image:', error);
+            showErrorToast('Failed to download image.');
         }
     };
 
@@ -128,21 +132,21 @@ const ImageGenerationPage = () => {
                             <LogoSpinner />
                         </div>
                     )}
-                    {image.length === 0 && !isLoading && (
+                    {image === undefined && !isLoading && ( // Check for undefined instead of empty string
                         <Empty
                             label="No images generated yet. Quinox is relaxing."
                         />
                     )}
-                    {image && (
+                    {image && ( // Check if image URL exists
                         <div className="p-10">
                             <Card
                                 className="rounded-lg overflow-hidden"
                             >
                                 <div className="relative aspect-square">
                                     <Image
-                                        src={image}
+                                        src={image} // Use the image URL directly
                                         fill
-                                        alt="Image"
+                                        alt="Generated Image" // Updated alt text
                                     />
                                 </div>
                                 <CardFooter className="p-2 bg-gray-700">
