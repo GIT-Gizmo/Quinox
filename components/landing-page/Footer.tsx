@@ -8,7 +8,7 @@ const Footer = () => {
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
                     <div>
                         <div className="flex items-center gap-2">
-                            <div className="relative rounded-full w-8 h-8 bg-primary flex items-center justify-center">
+                            <div className="relative rounded-full w-8 h-8 flex items-center justify-center">
                                 <Image
                                     src="/assets/logo.webp"
                                     alt="Logo"
