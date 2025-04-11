@@ -44,7 +44,7 @@ const Features = () => {
     ];
 
     return (
-        <section className="py-20 bg-primary/10">
+        <section id="features" className="py-20 bg-primary/10">
             <div className="container px-4 md:px-6">
                 <div className="text-center mb-16">
                     <h2 className="text-white text-3xl md:text-4xl font-bold mb-4">
@@ -74,7 +74,7 @@ const Features = () => {
                 <div className="bg-[#000319] rounded-xl border shadow-sm p-8 md:p-12">
                     <div className="text-center mb-12">
                         <h3 className="text-secondary text-2xl md:text-3xl font-bold mb-4">
-                            Why Choose ImaginAudio Lab?
+                            Why Choose Quinox?
                         </h3>
                     </div>
 

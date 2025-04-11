@@ -17,7 +17,7 @@ export const UserAvatar = () => {
 export const AIAvatar = () => {
     return (
         <Avatar className="h-8 w-8">
-            <AvatarImage src="/assets/logo.png" className="p-1" />
+            <AvatarImage src="/assets/logo.webp" className="p-1" />
         </Avatar>
     )
 }
