@@ -9,8 +9,11 @@ import {
     ArrowRight,
     Sparkles
 } from "lucide-react";
+import { useAuth } from '@/app/supabase/provider';
 
 const LandingSections = () => {
+    const { user } = useAuth();
+
     return (
         <div className="min-h-screen flex flex-col">
             {/* Pricing Section */}
@@ -189,7 +192,7 @@ const LandingSections = () => {
                         Join thousands of creators, developers, and businesses using our AI platform to bring their ideas to life.
                     </p>
 
-                    <Link href="/auth">
+                    <Link href={user ? "/dashboard" : "/sign-in"}>
                         <Button size="lg">
                             Get Started Free
                             <ArrowRight size={16} className="ml-2" />
