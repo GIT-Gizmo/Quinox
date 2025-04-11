@@ -20,7 +20,7 @@ const Hero = () => {
                         </div>
 
                         <h1 className="text-white text-4xl md:text-6xl font-bold mb-6 leading-tight">
-                            Unlock the <FlipWords words={words} />
+                            Unlock the <br className="md:hidden" /> <FlipWords words={words} />
                             <br className="hidden md:block" />
                             Power of AI
                         </h1>
