@@ -36,9 +36,9 @@ const Navbar = () => {
         <header className={`py-4 px-6 border-b-[0.5px] border-slate-800 fixed top-0 left-0 right-0 w-full z-50 transition-all duration-300 ${isScrolled ? 'bg-[#000319]/90 backdrop-blur-sm' : ''}`}>
             <nav className="container mx-auto flex justify-between items-center">
                 <div className="flex items-center gap-2">
-                    <div className="relative rounded-full w-8 h-8 bg-primary flex items-center justify-center">
+                    <div className="relative rounded-full w-8 h-8 flex items-center justify-center">
                         <Image
-                            src="/assets/logo.png"
+                            src="/assets/logo.webp"
                             alt="Logo"
                             fill
                         />
