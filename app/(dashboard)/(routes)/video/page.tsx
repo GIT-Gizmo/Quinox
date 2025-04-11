@@ -9,11 +9,14 @@ import axios from "axios"
 import { useRouter } from "next/navigation"
 
 import { usePremiumModal } from '@/hooks/use-premium-modal'
-import { formSchema } from "./constants"
+// Update formSchema import if it's in a separate constants file
+import { formSchema, aspectRatioOptions, durationOptions } from "./constants" // Assuming constants are defined here or imported
 
-import { Form, FormControl, FormField, FormItem } from "@/components/ui/form"
+import { Form, FormControl, FormField, FormItem, FormLabel } from "@/components/ui/form" // Added FormLabel
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Checkbox } from "@/components/ui/checkbox" // Added Checkbox
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select" // Added Select components
 
 import Heading from '@/components/Heading'
 import Empty from "@/components/Empty"
@@ -30,7 +33,10 @@ const VideoGenerationPage = () => {
         {
             resolver: zodResolver(formSchema),
             defaultValues: {
-                prompt: ""
+                prompt: "",
+                loop: false, // Default value for loop
+                duration: "5", // Default value for duration (as string for Select)
+                aspect_ratio: "16:9" // Default value for aspect ratio
             }
         }
     )
@@ -41,17 +47,22 @@ const VideoGenerationPage = () => {
         try {
             setVideo(undefined)
 
+            console.log("Submitting values:", values); // Log submitted values
+            // Send all form values to the API
             const response = await axios.post("/api/video", values);
+            console.log("API response:", response.data); // Log API response
 
-            setVideo(response.data[0])
+            // API now returns the URL string directly
+            setVideo(response.data)
 
-            form.reset();
+            // Keep form values for potential re-submission or modification
+            // form.reset(); // Optional: reset form if desired after successful submission
         } catch (error: any) {
             if (error?.response?.status === 403) {
                 premiumModal.onOpen();
             } else {
-                console.log(error);
-                showErrorToast('An error occurred. Check your internet connection.');
+                console.error("Video generation error:", error); // Log the actual error
+                showErrorToast('An error occurred during video generation.'); // Updated message
             }
         } finally {
             router.refresh();
@@ -71,17 +82,18 @@ const VideoGenerationPage = () => {
                 <div>
                     <Form {...form}>
                         <form
-                            onSubmit={form.handleSubmit(onSubmit)
-                            }
-                            className="rounded-lg border w-full p-4 px-3 md:px-6 focus-within:shadow-sm grid grid-cols-12 gap-2"
+                            onSubmit={form.handleSubmit(onSubmit)}
+                            className="rounded-lg border w-full p-4 px-3 md:px-6 focus-within:shadow-sm space-y-4" // Use space-y for vertical spacing
                         >
+                            {/* Prompt Input */}
                             <FormField
                                 name="prompt"
                                 render={({ field }) => (
-                                    <FormItem className="col-span-12 lg:col-span-10">
-                                        <FormControl className="m-0 p-0">
+                                    <FormItem>
+                                        <FormLabel>Prompt</FormLabel>
+                                        <FormControl>
                                             <Input
-                                                className="border-0 outline-none focus-visible:ring-transparent"
+                                                className="border outline-none focus-visible:ring-1 focus-visible:ring-ring" // Standard input style
                                                 disabled={isLoading}
                                                 placeholder="Generate a video of a turtle training for a marathon"
                                                 {...field}
@@ -90,12 +102,96 @@ const VideoGenerationPage = () => {
                                     </FormItem>
                                 )}
                             />
-                            <Button className="col-span-12 lg:col-span-2 w-full bg-violet-500 hover:bg-violet-500/10" disabled={isLoading}>
+
+                            {/* Additional Options Row */}
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                {/* Duration Select */}
+                                <FormField
+                                    control={form.control}
+                                    name="duration"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Duration (seconds)</FormLabel>
+                                            <Select
+                                                disabled={isLoading}
+                                                onValueChange={field.onChange}
+                                                value={field.value}
+                                                defaultValue={field.value}
+                                            >
+                                                <FormControl>
+                                                    <SelectTrigger>
+                                                        <SelectValue defaultValue={field.value} />
+                                                    </SelectTrigger>
+                                                </FormControl>
+                                                <SelectContent>
+                                                    {durationOptions.map((option) => (
+                                                        <SelectItem key={option.value} value={option.value}>
+                                                            {option.label}
+                                                        </SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
+                                        </FormItem>
+                                    )}
+                                />
+                                {/* Aspect Ratio Select */}
+                                <FormField
+                                    control={form.control}
+                                    name="aspect_ratio"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Aspect Ratio</FormLabel>
+                                            <Select
+                                                disabled={isLoading}
+                                                onValueChange={field.onChange}
+                                                value={field.value}
+                                                defaultValue={field.value}
+                                            >
+                                                <FormControl>
+                                                    <SelectTrigger>
+                                                        <SelectValue defaultValue={field.value} />
+                                                    </SelectTrigger>
+                                                </FormControl>
+                                                <SelectContent>
+                                                    {aspectRatioOptions.map((option) => (
+                                                        <SelectItem key={option.value} value={option.value}>
+                                                            {option.label}
+                                                        </SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
+                                        </FormItem>
+                                    )}
+                                />
+                                {/* Loop Checkbox */}
+                                <FormField
+                                    control={form.control}
+                                    name="loop"
+                                    render={({ field }) => (
+                                        <FormItem className="flex flex-row items-end space-x-3 pb-2">
+                                            <FormControl>
+                                                <Checkbox
+                                                    checked={field.value}
+                                                    onCheckedChange={field.onChange}
+                                                    disabled={isLoading}
+                                                />
+                                            </FormControl>
+                                            <FormLabel className="font-normal">
+                                                Loop Video
+                                            </FormLabel>
+                                        </FormItem>
+                                    )}
+                                />
+                            </div>
+
+                            {/* Submit Button */}
+                            <Button className="w-full bg-orange-600 hover:bg-orange-600/90" disabled={isLoading}>
                                 Summon the frames
                             </Button>
                         </form>
                     </Form>
                 </div>
+                {/* ... existing code for loading state, empty state, and video display ... */}
                 <div className="space-y-4 mt-4">
                     {isLoading && (
                         <div className="p-8 rounded-lg w-full flex items-center justify-center bg-muted">
@@ -108,7 +204,11 @@ const VideoGenerationPage = () => {
                         />
                     )}
                     {video && (
-                        <video src={video} className="w-full aspect-video mt-8 rounded-lg border bg-video"></video>
+                        <video controls // Added controls for playback
+                            src={video}
+                            className="w-full aspect-video mt-8 rounded-lg border bg-black"> {/* Changed bg-video to bg-black */}
+                            Your browser does not support the video tag.
+                        </video>
                     )}
                 </div>
             </div>
