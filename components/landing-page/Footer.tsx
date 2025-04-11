@@ -10,7 +10,7 @@ const Footer = () => {
                         <div className="flex items-center gap-2">
                             <div className="relative rounded-full w-8 h-8 bg-primary flex items-center justify-center">
                                 <Image
-                                    src="/assets/logo.png"
+                                    src="/assets/logo.webp"
                                     alt="Logo"
                                     fill
                                 />
@@ -55,7 +55,7 @@ const Footer = () => {
 
                 <div className="mt-10 pt-6 border-t border-border flex flex-col md:flex-row justify-between items-center">
                     <p className="text-sm text-neutral-300">
-                        © 2023 MultiGenAI. All rights reserved.
+                        © 2023 Quinox. All rights reserved.
                     </p>
                     <div className="flex items-center gap-4 mt-4 md:mt-0">
                         <a href="#" aria-label="Twitter" className="text-neutral-300 hover:text-primary">
