@@ -68,7 +68,7 @@ const LandingSections = () => {
                                     </li>
                                 </ul>
 
-                                <Link href="/auth">
+                                <Link href="/dashboard">
                                     <Button variant="outline" className="text-slate-800 w-full">
                                         Get Started
                                     </Button>
@@ -124,7 +124,7 @@ const LandingSections = () => {
                                     </li>
                                 </ul>
 
-                                <Link href="/auth">
+                                <Link href="/dashboard">
                                     <Button className="w-full">
                                         Subscribe Now
                                     </Button>
@@ -171,7 +171,7 @@ const LandingSections = () => {
                                     </li>
                                 </ul>
 
-                                <Link href="/auth">
+                                <Link href="/dashboard">
                                     <Button variant="outline" className="text-slate-800 w-full">
                                         Buy Credits
                                     </Button>
@@ -192,7 +192,7 @@ const LandingSections = () => {
                         Join thousands of creators, developers, and businesses using our AI platform to bring their ideas to life.
                     </p>
 
-                    <Link href={user ? "/dashboard" : "/sign-in"}>
+                    <Link href="/dashboard">
                         <Button size="lg">
                             Get Started Free
                             <ArrowRight size={16} className="ml-2" />
