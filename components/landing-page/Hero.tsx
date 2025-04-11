@@ -5,10 +5,8 @@ import { BackgroundLines } from "../ui/background-lines"
 import { FlipWords } from "../ui/flip-words"
 import Link from "next/link"
 import { Button } from "../ui/button"
-import { useAuth } from "@/app/supabase/provider"
 
 const Hero = () => {
-    const { user } = useAuth();
     const words = ["Chatting", "Coding", "Artistic", "Cinematic", "Musical"]
 
     return (
@@ -33,7 +31,7 @@ const Hero = () => {
                         </p>
 
                         <div className="flex flex-col sm:flex-row justify-center gap-4 mb-16">
-                            <Link href={user ? "/dashboard" : "/sign-in"}>
+                            <Link href="/dashboard">
                                 <Button size="lg" className="w-full sm:w-auto">
                                     Get Started Free
                                     <ArrowRight size={16} className="ml-2" />
