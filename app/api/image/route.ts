@@ -52,8 +52,26 @@ export async function POST(req: Request) {
         }
 
         return NextResponse.json(response.data);
-    } catch (error) {
-        console.log("Image Generation", error);
-        return new NextResponse("An error occurred", { status: 500 });
+    } catch (error: any) {
+        console.error("[IMAGE_GENERATION_ERROR]", error); // Use console.error for errors
+
+        // Log specific details if it's an Axios error
+        if (axios.isAxiosError(error)) {
+            console.error("Axios Error Details:", {
+                message: error.message,
+                code: error.code,
+                status: error.response?.status,
+                data: error.response?.data,
+                config: error.config, // Be cautious logging full config if it contains sensitive info
+            });
+        } else {
+            // Log general error details
+            console.error("General Error Details:", {
+                message: error.message,
+                stack: error.stack,
+            });
+        }
+
+        return new NextResponse("Internal Server Error", { status: 500 }); // Keep generic message for the client
     }
 }
