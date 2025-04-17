@@ -12,17 +12,22 @@ export async function POST(req: Request) {
     const supabase = createRouteHandlerClient({ cookies })
     const { data: { user } } = await supabase.auth.getUser()
     const body = await req.json()
-    const { prompt } = body
+    const { prompt, style_id = 2 } = body // Extract style_id with default value of 2
 
+    // Update to use the new RapidAPI endpoint
     const options = {
         method: 'POST',
-        url: 'https://open-ai21.p.rapidapi.com/texttoimage2',
+        url: 'https://ai-text-to-image-generator-api-ai-image-generator.p.rapidapi.com/aaaaaaaaaaaaaaaaaiimagegenerator/quick.php',
         headers: {
             'x-rapidapi-key': apiKey,
-            'x-rapidapi-host': 'open-ai21.p.rapidapi.com',
+            'x-rapidapi-host': 'ai-text-to-image-generator-api-ai-image-generator.p.rapidapi.com',
             'Content-Type': 'application/json'
         },
-        data: { text: prompt }
+        data: {
+            prompt: prompt,
+            style_id: parseInt(style_id), // Convert to number if coming as string
+            size: '1-1' // Default square aspect ratio
+        }
     };
 
     try {
@@ -31,7 +36,7 @@ export async function POST(req: Request) {
         }
 
         if (!apiKey) {
-            return new NextResponse("OpenAI API Key is not configured", { status: 500 });
+            return new NextResponse("RapidAPI Key is not configured", { status: 500 });
         }
 
         if (!prompt) {
@@ -45,33 +50,41 @@ export async function POST(req: Request) {
             return new NextResponse("Free trial limit has been exceeded. Please upgrade to premium.", { status: 403 });
         }
 
+        console.log("Sending request to RapidAPI with options:", {
+            url: options.url,
+            prompt: options.data.prompt,
+            style_id: options.data.style_id
+        });
+
         const response = await axios.request(options);
+        console.log("Response from RapidAPI:", response.data);
+
+        // Check if we received the expected response structure
+        if (!response.data.final_result || !Array.isArray(response.data.final_result)) {
+            console.error("Unexpected response structure:", response.data);
+            return new NextResponse("Invalid response from image generation API", { status: 500 });
+        }
 
         if (!isPremium) {
             await increaseApiLimit();
         }
 
-        return NextResponse.json(response.data);
+        // Return the entire final_result array containing image objects
+        return NextResponse.json(response.data.final_result);
     } catch (error: any) {
-        console.error("[IMAGE_GENERATION_ERROR]", error); // Use console.error for errors
+        console.error("[IMAGE_GENERATION_ERROR]", error);
 
-        // Log specific details if it's an Axios error
+        // Log detailed error info for debugging
         if (axios.isAxiosError(error)) {
-            console.error("Axios Error Details:", {
-                message: error.message,
-                code: error.code,
+            console.error("API Error Details:", {
                 status: error.response?.status,
-                data: error.response?.data,
-                config: error.config, // Be cautious logging full config if it contains sensitive info
-            });
-        } else {
-            // Log general error details
-            console.error("General Error Details:", {
-                message: error.message,
-                stack: error.stack,
+                data: error.response?.data
             });
         }
 
-        return new NextResponse("Internal Server Error", { status: 500 }); // Keep generic message for the client
+        return new NextResponse(
+            "An error occurred during image generation. " + (error.message || ""),
+            { status: 500 }
+        );
     }
 }
