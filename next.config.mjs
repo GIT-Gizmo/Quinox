@@ -1,11 +1,27 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     images: {
-        domains: [
-            'replicate.delivery',
-            'prlabsapi.com' // Added new domain
+        remotePatterns: [
+            // Keep existing patterns if any, or convert domains to patterns
+            {
+                protocol: 'https',
+                hostname: 'replicate.delivery',
+            },
+            {
+                protocol: 'https',
+                hostname: 'prlabsapi.com',
+            },
+            {
+                protocol: 'https',
+                hostname: 'pub-static.aiease.ai',
+            },
+            {
+                protocol: 'https',
+                hostname: 'storage.googleapis.com',
+            }
         ],
+        // Deprecated: domains: [...]
     },
 };
 
-export default nextConfig; // Ensure export default is used for .mjs
+export default nextConfig;

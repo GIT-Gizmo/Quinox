@@ -12,17 +12,21 @@ export async function POST(req: Request) {
     const supabase = createRouteHandlerClient({ cookies })
     const { data: { user } } = await supabase.auth.getUser()
     const body = await req.json()
+    // Remove style_id extraction, only need prompt
     const { prompt } = body
 
+    // Update to use the new RapidAPI endpoint and data structure
     const options = {
         method: 'POST',
-        url: 'https://open-ai21.p.rapidapi.com/texttoimage2',
+        url: 'https://ai-text-to-image-generator-api.p.rapidapi.com/realistic', // New URL
         headers: {
             'x-rapidapi-key': apiKey,
-            'x-rapidapi-host': 'open-ai21.p.rapidapi.com',
+            'x-rapidapi-host': 'ai-text-to-image-generator-api.p.rapidapi.com', // New host
             'Content-Type': 'application/json'
         },
-        data: { text: prompt }
+        data: {
+            inputs: prompt // Use 'inputs' field instead of 'prompt', remove style_id and size
+        }
     };
 
     try {
@@ -31,7 +35,7 @@ export async function POST(req: Request) {
         }
 
         if (!apiKey) {
-            return new NextResponse("OpenAI API Key is not configured", { status: 500 });
+            return new NextResponse("RapidAPI Key is not configured", { status: 500 });
         }
 
         if (!prompt) {
@@ -45,33 +49,53 @@ export async function POST(req: Request) {
             return new NextResponse("Free trial limit has been exceeded. Please upgrade to premium.", { status: 403 });
         }
 
+        console.log("Sending request to RapidAPI with options:", {
+            url: options.url,
+            inputs: options.data.inputs // Log 'inputs'
+        });
+
         const response = await axios.request(options);
+        console.log("Response from RapidAPI:", response.data);
+
+        // Check if we received data and if it's an object with a 'url' property
+        if (!response.data || typeof response.data !== 'object' || !response.data.url) {
+            console.error("Invalid or unexpected response data format from API:", response.data);
+            return new NextResponse("Invalid response format from image generation API", { status: 500 });
+        }
+
+        // Extract the URL from the response object
+        const imageUrl = response.data.url;
+
+        if (typeof imageUrl !== 'string' || !imageUrl) {
+            console.error("Image URL not found or not a string in API response:", response.data);
+            return new NextResponse("Image URL missing in API response", { status: 500 });
+        }
 
         if (!isPremium) {
             await increaseApiLimit();
         }
 
-        return NextResponse.json(response.data);
+        // Return the extracted image URL, wrapped in an array for frontend compatibility
+        return NextResponse.json([imageUrl]);
     } catch (error: any) {
-        console.error("[IMAGE_GENERATION_ERROR]", error); // Use console.error for errors
+        console.error("[IMAGE_GENERATION_ERROR]", error);
 
-        // Log specific details if it's an Axios error
+        // Log detailed error info for debugging
         if (axios.isAxiosError(error)) {
-            console.error("Axios Error Details:", {
-                message: error.message,
-                code: error.code,
+            console.error("API Error Details:", {
                 status: error.response?.status,
                 data: error.response?.data,
-                config: error.config, // Be cautious logging full config if it contains sensitive info
+                message: error.message,
+                config: error.config // Log request config as well
             });
         } else {
-            // Log general error details
-            console.error("General Error Details:", {
-                message: error.message,
-                stack: error.stack,
-            });
+            console.error("Non-Axios Error:", error.message);
         }
 
-        return new NextResponse("Internal Server Error", { status: 500 }); // Keep generic message for the client
+
+        return new NextResponse(
+            "An error occurred during image generation. " + (error.response?.data?.message || error.message || ""), // Try to get a more specific error message
+            { status: error.response?.status || 500 } // Use status from API error if available
+        );
     }
 }
