@@ -12,21 +12,20 @@ export async function POST(req: Request) {
     const supabase = createRouteHandlerClient({ cookies })
     const { data: { user } } = await supabase.auth.getUser()
     const body = await req.json()
-    const { prompt, style_id = 2 } = body // Extract style_id with default value of 2
+    // Remove style_id extraction, only need prompt
+    const { prompt } = body
 
-    // Update to use the new RapidAPI endpoint
+    // Update to use the new RapidAPI endpoint and data structure
     const options = {
         method: 'POST',
-        url: 'https://ai-text-to-image-generator-api-ai-image-generator.p.rapidapi.com/aaaaaaaaaaaaaaaaaiimagegenerator/quick.php',
+        url: 'https://ai-text-to-image-generator-api.p.rapidapi.com/realistic', // New URL
         headers: {
             'x-rapidapi-key': apiKey,
-            'x-rapidapi-host': 'ai-text-to-image-generator-api-ai-image-generator.p.rapidapi.com',
+            'x-rapidapi-host': 'ai-text-to-image-generator-api.p.rapidapi.com', // New host
             'Content-Type': 'application/json'
         },
         data: {
-            prompt: prompt,
-            style_id: parseInt(style_id), // Convert to number if coming as string
-            size: '1-1' // Default square aspect ratio
+            inputs: prompt // Use 'inputs' field instead of 'prompt', remove style_id and size
         }
     };
 
@@ -52,25 +51,32 @@ export async function POST(req: Request) {
 
         console.log("Sending request to RapidAPI with options:", {
             url: options.url,
-            prompt: options.data.prompt,
-            style_id: options.data.style_id
+            inputs: options.data.inputs // Log 'inputs'
         });
 
         const response = await axios.request(options);
         console.log("Response from RapidAPI:", response.data);
 
-        // Check if we received the expected response structure
-        if (!response.data.final_result || !Array.isArray(response.data.final_result)) {
-            console.error("Unexpected response structure:", response.data);
-            return new NextResponse("Invalid response from image generation API", { status: 500 });
+        // Check if we received data and if it's an object with a 'url' property
+        if (!response.data || typeof response.data !== 'object' || !response.data.url) {
+            console.error("Invalid or unexpected response data format from API:", response.data);
+            return new NextResponse("Invalid response format from image generation API", { status: 500 });
+        }
+
+        // Extract the URL from the response object
+        const imageUrl = response.data.url;
+
+        if (typeof imageUrl !== 'string' || !imageUrl) {
+            console.error("Image URL not found or not a string in API response:", response.data);
+            return new NextResponse("Image URL missing in API response", { status: 500 });
         }
 
         if (!isPremium) {
             await increaseApiLimit();
         }
 
-        // Return the entire final_result array containing image objects
-        return NextResponse.json(response.data.final_result);
+        // Return the extracted image URL, wrapped in an array for frontend compatibility
+        return NextResponse.json([imageUrl]);
     } catch (error: any) {
         console.error("[IMAGE_GENERATION_ERROR]", error);
 
@@ -78,13 +84,18 @@ export async function POST(req: Request) {
         if (axios.isAxiosError(error)) {
             console.error("API Error Details:", {
                 status: error.response?.status,
-                data: error.response?.data
+                data: error.response?.data,
+                message: error.message,
+                config: error.config // Log request config as well
             });
+        } else {
+            console.error("Non-Axios Error:", error.message);
         }
 
+
         return new NextResponse(
-            "An error occurred during image generation. " + (error.message || ""),
-            { status: 500 }
+            "An error occurred during image generation. " + (error.response?.data?.message || error.message || ""), // Try to get a more specific error message
+            { status: error.response?.status || 500 } // Use status from API error if available
         );
     }
 }

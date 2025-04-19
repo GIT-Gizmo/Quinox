@@ -13,8 +13,12 @@ const nextConfig = {
             },
             {
                 protocol: 'https',
-                hostname: 'pub-static.aiease.ai', // Added new domain
+                hostname: 'pub-static.aiease.ai',
             },
+            {
+                protocol: 'https',
+                hostname: 'storage.googleapis.com',
+            }
         ],
         // Deprecated: domains: [...]
     },

@@ -46,14 +46,17 @@ const ImageGenerationPage = () => {
 
             console.log("API response:", response.data);
 
-            // Extract the image URL from the response
-            const imageUrl = response.data.generated_image;
+            // Extract the image URL from the response array
+            // The backend now returns an array like [imageUrl]
+            const imageUrl = response.data && Array.isArray(response.data) && response.data.length > 0
+                ? response.data[0]
+                : undefined;
 
-            if (imageUrl) {
+            if (typeof imageUrl === 'string' && imageUrl) {
                 setImage(imageUrl); // Set the image URL state
             } else {
-                console.error("Unexpected API response format: Missing 'generated_image'", response.data);
-                showErrorToast('Failed to get image URL from response.');
+                console.error("Unexpected API response format or empty image data:", response.data);
+                showErrorToast('Failed to get image data from response.');
             }
 
             form.reset();
@@ -61,8 +64,10 @@ const ImageGenerationPage = () => {
             if (error?.response?.status === 403) {
                 premiumModal.onOpen();
             } else {
-                console.log(error);
-                showErrorToast('An error occurred. Check your internet connection.');
+                // Use the detailed error message from the backend if available
+                const errorMessage = error.response?.data || 'An error occurred. Check your internet connection.';
+                console.error("Image generation error:", error.response?.data || error.message);
+                showErrorToast(typeof errorMessage === 'string' ? errorMessage : 'An unknown error occurred.');
             }
         } finally {
             router.refresh();
@@ -140,6 +145,7 @@ const ImageGenerationPage = () => {
                     {image && ( // Check if image URL exists
                         <div className="p-10">
                             <Card
+                                key={image} // Add key for potential re-renders if needed
                                 className="rounded-lg overflow-hidden"
                             >
                                 <div className="relative aspect-square">
