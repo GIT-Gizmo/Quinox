@@ -43,7 +43,8 @@ const MusicGenerationPage = () => {
 
             const response = await axios.post("/api/music", values);
 
-            setMusic(response.data.audio)
+            // Extract the URL from the 'output' field based on the example response
+            setMusic(response.data.output)
 
             form.reset();
         } catch (error: any) {
@@ -108,7 +109,7 @@ const MusicGenerationPage = () => {
                         />
                     )}
                     {music && (
-                        <audio src="{music}" className="w-full mt-8"></audio>
+                        <audio controls src={music} className="w-full mt-8"></audio> // Corrected src binding and added controls
                     )}
                 </div>
             </div>
