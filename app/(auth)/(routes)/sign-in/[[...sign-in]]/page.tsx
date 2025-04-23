@@ -4,7 +4,7 @@ import { Auth } from '@supabase/auth-ui-react'
 import { ThemeSupa } from '@supabase/auth-ui-shared'
 import { createClient } from '@/app/supabase/client'
 import { useRouter } from 'next/navigation'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { useEffect, useState } from 'react'
 
 export default function SignIn() {
@@ -17,12 +17,13 @@ export default function SignIn() {
     }, [])
 
     return (
-        <div className="flex items-center justify-center min-h-screen bg-gray-900">
-            <Card className="w-[400px] bg-gray-800">
-                <CardHeader>
-                    <CardTitle className="text-white">Welcome back</CardTitle>
+        <div className="flex items-center justify-center h-screen w-screen bg-gradient-to-br from-gray-900 via-gray-800 to-indigo-900 p-4">
+            <Card className="w-full max-w-md bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg shadow-xl">
+                <CardHeader className="text-center">
+                    <CardTitle className="text-2xl font-bold text-white">One Click Sign-in!</CardTitle>
+                    <CardDescription className="text-gray-300 pt-2">Sign in using your Google account to continue.</CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="p-6">
                     {redirectUrl && (
                         <Auth
                             supabaseClient={supabase}
@@ -37,7 +38,7 @@ export default function SignIn() {
                                     },
                                 },
                             }}
-                            providers={['google']}
+                            providers={['google', 'apple', 'facebook']}
                             redirectTo={redirectUrl}
                             onlyThirdPartyProviders
                         />
