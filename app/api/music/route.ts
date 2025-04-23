@@ -88,14 +88,12 @@ export async function POST(req: Request) {
         }
 
         const response = await replicate.run(
-            "riffusion/riffusion:8cf61ea6c56afd61d8f5b9ffd14d7c216c0a93844ce2d82ac1c9ecc9c7f24e05",
+            "ardianfe/music-gen-fn-200e:96af46316252ddea4c6614e31861876183b59dce84bad765f38424e87919dd85",
             {
                 input: {
-                    alpha: 0.5,
-                    prompt_a: prompt,
-                    denoising: 0.75,
-                    seed_image_id: "vibes",
-                    num_inference_steps: 50
+                    prompt: prompt,
+                    duration: 30 // Default duration, can be customized
+                    // Add other parameters like temperature, top_k etc. if needed
                 }
             }
         );
