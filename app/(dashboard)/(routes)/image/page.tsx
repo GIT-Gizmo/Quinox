@@ -10,12 +10,15 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useRouter } from "next/navigation"
 
 import { usePremiumModal } from '@/hooks/use-premium-modal'
-import { formSchema } from "./constants"
+// Import updated schema and models
+import { formSchema, imageModels } from "./constants"
 
-import { Form, FormControl, FormField, FormItem } from "@/components/ui/form"
+import { Form, FormControl, FormField, FormItem, FormLabel } from "@/components/ui/form" // Added FormLabel
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardFooter } from '@/components/ui/card'
+// Import Select components
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
 import Heading from '@/components/Heading'
 import Empty from "@/components/Empty"
@@ -23,8 +26,9 @@ import { LogoSpinner } from '@/components/Loader'
 import { useToast } from '@/components/Toast';
 
 const ImageGenerationPage = () => {
+    // ... existing state ...
     const router = useRouter();
-    const [image, setImage] = useState<string | undefined>(undefined) // Changed initial state and type
+    const [image, setImage] = useState<string | undefined>(undefined)
     const premiumModal = usePremiumModal()
     const { showErrorToast } = useToast();
 
@@ -33,6 +37,10 @@ const ImageGenerationPage = () => {
             resolver: zodResolver(formSchema),
             defaultValues: {
                 prompt: "",
+                model: imageModels[0].value, // Default model
+                // Keep existing defaults if they are still relevant
+                amount: "1",
+                resolution: "512x512",
             }
         }
     )
@@ -42,15 +50,14 @@ const ImageGenerationPage = () => {
     const onSubmit = async (values: z.infer<typeof formSchema>) => {
         try {
             setImage(undefined); // Clear previous image
+            // Send all form values (including model) to the API
             const response = await axios.post("/api/image", values);
 
             console.log("API response:", response.data);
 
-            // Extract the image URL from the response array
-            // The backend now returns an array like [imageUrl]
-            const imageUrl = response.data && Array.isArray(response.data) && response.data.length > 0
-                ? response.data[0]
-                : undefined;
+            // Backend now returns the image URL directly (or an array if multiple)
+            // Adjust based on backend implementation (assuming single URL for now)
+            const imageUrl = Array.isArray(response.data) ? response.data[0] : response.data;
 
             if (typeof imageUrl === 'string' && imageUrl) {
                 setImage(imageUrl); // Set the image URL state
@@ -59,12 +66,13 @@ const ImageGenerationPage = () => {
                 showErrorToast('Failed to get image data from response.');
             }
 
-            form.reset();
+            // Keep form values, reset only prompt if needed
+            form.reset({ ...values, prompt: "" });
         } catch (error: any) {
+            // ... existing error handling ...
             if (error?.response?.status === 403) {
                 premiumModal.onOpen();
             } else {
-                // Use the detailed error message from the backend if available
                 const errorMessage = error.response?.data || 'An error occurred. Check your internet connection.';
                 console.error("Image generation error:", error.response?.data || error.message);
                 showErrorToast(typeof errorMessage === 'string' ? errorMessage : 'An unknown error occurred.');
@@ -74,6 +82,7 @@ const ImageGenerationPage = () => {
         }
     };
 
+    // ... existing handleDownload ...
     const handleDownload = async (imageUrl: string | undefined) => { // Added undefined check
         if (!imageUrl) return; // Prevent download if URL is not set
         try {
@@ -95,6 +104,7 @@ const ImageGenerationPage = () => {
 
     return (
         <div className='bg-gray-800 w-full mx-auto md:my-10 px-4 md:px-32 lg:px-64'>
+            {/* ... existing Heading ... */}
             <Heading
                 title='Image Generation'
                 description='Think it, type it, boom—AI art magic!'
@@ -106,17 +116,49 @@ const ImageGenerationPage = () => {
                 <div className='mb-2'>
                     <Form {...form}>
                         <form
-                            onSubmit={form.handleSubmit(onSubmit)
-                            }
-                            className="rounded-lg border w-full p-4 px-3 md:px-6 focus-within:shadow-sm"
+                            onSubmit={form.handleSubmit(onSubmit)}
+                            className="rounded-lg border w-full p-4 px-3 md:px-6 focus-within:shadow-sm space-y-4" // Use space-y
                         >
+                            {/* Model Selector Dropdown */}
+                            <FormField
+                                control={form.control}
+                                name="model"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Model</FormLabel>
+                                        <Select
+                                            disabled={isLoading}
+                                            onValueChange={field.onChange}
+                                            value={field.value}
+                                            defaultValue={field.value}
+                                        >
+                                            <FormControl>
+                                                <SelectTrigger>
+                                                    <SelectValue defaultValue={field.value} />
+                                                </SelectTrigger>
+                                            </FormControl>
+                                            <SelectContent>
+                                                {imageModels.map((option) => (
+                                                    <SelectItem key={option.value} value={option.value}>
+                                                        {option.label}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                    </FormItem>
+                                )}
+                            />
+
+                            {/* Prompt Input */}
+                            {/* ... existing prompt input ... */}
                             <FormField
                                 name="prompt"
                                 render={({ field }) => (
-                                    <FormItem className="col-span-12 lg:col-span-6">
-                                        <FormControl className="m-0 p-0">
+                                    <FormItem>
+                                        <FormLabel>Prompt</FormLabel>
+                                        <FormControl>
                                             <Input
-                                                className="border-0 outline-none focus-visible:ring-transparent"
+                                                className="border outline-none focus-visible:ring-1 focus-visible:ring-ring bg-transparent text-zinc-200 placeholder:text-zinc-500"
                                                 disabled={isLoading}
                                                 placeholder="An image of my dog winning an Oscar"
                                                 {...field}
@@ -125,12 +167,19 @@ const ImageGenerationPage = () => {
                                     </FormItem>
                                 )}
                             />
-                            <Button className="bg-pink-600 hover:bg-pink-600/80 col-span-12 lg:col-span-2 w-full" disabled={isLoading}>
+
+                            {/* Consider if amount/resolution should be here or handled by API based on model */}
+                            {/* Example: Conditionally show based on selected model if needed */}
+
+                            {/* Submit Button */}
+                            {/* ... existing submit button ... */}
+                            <Button className="bg-pink-600 hover:bg-pink-600/80 w-full" disabled={isLoading}>
                                 Summon the pixels
                             </Button>
                         </form>
                     </Form>
                 </div>
+                {/* ... existing loading state, empty state, and image display ... */}
                 <div className="space-y-4 mt-4">
                     {isLoading && (
                         <div className="p-20">
