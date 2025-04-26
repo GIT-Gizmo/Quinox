@@ -10,7 +10,7 @@ import { useRouter } from "next/navigation"
 
 import { usePremiumModal } from '@/hooks/use-premium-modal'
 // Update formSchema import if it's in a separate constants file
-import { formSchema, aspectRatioOptions, durationOptions } from "./constants" // Assuming constants are defined here or imported
+import { formSchema, aspectRatioOptions, durationOptions, videoModels } from "./constants" // Import videoModels
 
 import { Form, FormControl, FormField, FormItem, FormLabel } from "@/components/ui/form" // Added FormLabel
 import { Button } from "@/components/ui/button"
@@ -34,9 +34,10 @@ const VideoGenerationPage = () => {
             resolver: zodResolver(formSchema),
             defaultValues: {
                 prompt: "",
+                model: videoModels[0].value, // Default model
                 loop: false, // Default value for loop
-                duration: "5", // Default value for duration (as string for Select)
-                aspect_ratio: "16:9" // Default value for aspect ratio
+                duration: durationOptions[2].value, // Default value for duration (5s)
+                aspect_ratio: aspectRatioOptions[0].value // Default value for aspect ratio (16:9)
             }
         }
     )
@@ -85,6 +86,36 @@ const VideoGenerationPage = () => {
                             onSubmit={form.handleSubmit(onSubmit)}
                             className="rounded-lg border w-full p-4 px-3 md:px-6 focus-within:shadow-sm space-y-4" // Use space-y for vertical spacing
                         >
+                            {/* Model Selector Dropdown */}
+                            <FormField
+                                control={form.control}
+                                name="model"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Model</FormLabel>
+                                        <Select
+                                            disabled={isLoading}
+                                            onValueChange={field.onChange}
+                                            value={field.value}
+                                            defaultValue={field.value}
+                                        >
+                                            <FormControl>
+                                                <SelectTrigger>
+                                                    <SelectValue defaultValue={field.value} />
+                                                </SelectTrigger>
+                                            </FormControl>
+                                            <SelectContent>
+                                                {videoModels.map((option) => (
+                                                    <SelectItem key={option.value} value={option.value}>
+                                                        {option.label}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                    </FormItem>
+                                )}
+                            />
+
                             {/* Prompt Input */}
                             <FormField
                                 name="prompt"

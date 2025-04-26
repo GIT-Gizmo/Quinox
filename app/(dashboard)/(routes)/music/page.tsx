@@ -9,11 +9,14 @@ import axios from "axios"
 import { useRouter } from "next/navigation"
 
 import { usePremiumModal } from '@/hooks/use-premium-modal'
-import { formSchema } from "./constants"
+// Import updated schema and models
+import { formSchema, musicModels } from "./constants"
 
-import { Form, FormControl, FormField, FormItem } from "@/components/ui/form"
+import { Form, FormControl, FormField, FormItem, FormLabel } from "@/components/ui/form" // Added FormLabel
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+// Import Select components
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
 import Heading from '@/components/Heading'
 import Empty from "@/components/Empty"
@@ -30,7 +33,8 @@ const MusicGenerationPage = () => {
         {
             resolver: zodResolver(formSchema),
             defaultValues: {
-                prompt: ""
+                prompt: "",
+                model: musicModels[0].value // Default model
             }
         }
     )
@@ -41,18 +45,20 @@ const MusicGenerationPage = () => {
         try {
             setMusic(undefined)
 
+            // Send all form values (including model) to the API
             const response = await axios.post("/api/music", values);
 
-            // Extract the URL from the 'output' field based on the example response
-            setMusic(response.data.output)
+            // API should return the audio URL string directly
+            setMusic(response.data)
 
-            form.reset();
+            // Keep form values, reset only prompt if needed
+            form.reset({ ...values, prompt: "" });
         } catch (error: any) {
             if (error?.response?.status === 403) {
                 premiumModal.onOpen();
             } else {
-                console.log(error);
-                showErrorToast('An error occurred. Check your internet connection.');
+                console.error("Music generation error:", error);
+                showErrorToast(error.response?.data || 'An error occurred during music generation.');
             }
         } finally {
             router.refresh();
@@ -72,17 +78,48 @@ const MusicGenerationPage = () => {
                 <div>
                     <Form {...form}>
                         <form
-                            onSubmit={form.handleSubmit(onSubmit)
-                            }
-                            className="rounded-lg border w-full p-4 px-3 md:px-6 focus-within:shadow-sm grid grid-cols-12 gap-2"
+                            onSubmit={form.handleSubmit(onSubmit)}
+                            className="rounded-lg border w-full p-4 px-3 md:px-6 focus-within:shadow-sm space-y-4" // Use space-y
                         >
+                            {/* Model Selector Dropdown */}
+                            <FormField
+                                control={form.control}
+                                name="model"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Model</FormLabel>
+                                        <Select
+                                            disabled={isLoading}
+                                            onValueChange={field.onChange}
+                                            value={field.value}
+                                            defaultValue={field.value}
+                                        >
+                                            <FormControl>
+                                                <SelectTrigger>
+                                                    <SelectValue defaultValue={field.value} />
+                                                </SelectTrigger>
+                                            </FormControl>
+                                            <SelectContent>
+                                                {musicModels.map((option) => (
+                                                    <SelectItem key={option.value} value={option.value}>
+                                                        {option.label}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                    </FormItem>
+                                )}
+                            />
+
+                            {/* Prompt Input */}
                             <FormField
                                 name="prompt"
                                 render={({ field }) => (
-                                    <FormItem className="col-span-12 lg:col-span-10">
-                                        <FormControl className="m-0 p-0">
+                                    <FormItem>
+                                        <FormLabel>Prompt</FormLabel>
+                                        <FormControl>
                                             <Input
-                                                className="border-0 outline-none focus-visible:ring-transparent"
+                                                className="border outline-none focus-visible:ring-1 focus-visible:ring-ring bg-transparent text-zinc-200 placeholder:text-zinc-500"
                                                 disabled={isLoading}
                                                 placeholder="A soundtrack for a squirrel on a mission"
                                                 {...field}
@@ -91,7 +128,9 @@ const MusicGenerationPage = () => {
                                     </FormItem>
                                 )}
                             />
-                            <Button className="col-span-12 lg:col-span-2 w-full bg-violet-500 hover:bg-violet-500/10" disabled={isLoading}>
+
+                            {/* Submit Button */}
+                            <Button className="w-full bg-violet-500 hover:bg-violet-500/90" disabled={isLoading}>
                                 Summon the melody
                             </Button>
                         </form>
@@ -109,7 +148,7 @@ const MusicGenerationPage = () => {
                         />
                     )}
                     {music && (
-                        <audio controls src={music} className="w-full mt-8"></audio> // Corrected src binding and added controls
+                        <audio controls src={music} className="w-full mt-8"></audio>
                     )}
                 </div>
             </div>

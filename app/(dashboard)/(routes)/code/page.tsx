@@ -12,12 +12,15 @@ import { atomDark } from 'react-syntax-highlighter/dist/esm/styles/prism'
 import { Code, Copy, Check } from 'lucide-react'
 
 import { usePremiumModal } from '@/hooks/use-premium-modal'
-import { formSchema } from "./constants"
+// Import updated schema and models
+import { formSchema, codeModels } from "./constants"
 import { cn } from "@/lib/utils"
 
-import { Form, FormControl, FormField, FormItem } from "@/components/ui/form"
+import { Form, FormControl, FormField, FormItem, FormLabel } from "@/components/ui/form" // Added FormLabel
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+// Import Select components
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { AIAvatar, UserAvatar } from '@/components/Avatar'
 
 import Heading from '@/components/Heading'
@@ -41,7 +44,8 @@ const CodeGenerationPage = () => {
         {
             resolver: zodResolver(formSchema),
             defaultValues: {
-                prompt: ""
+                prompt: "",
+                model: codeModels[0].value // Default model
             }
         }
     )
@@ -56,25 +60,33 @@ const CodeGenerationPage = () => {
             }
 
             const newMessages = [...messages, userMessage];
+            setMessages(newMessages); // Optimistic update
 
+            // Send all form values (including model) to the API
             const response = await axios.post("/api/code", {
-                messages: values.prompt
+                prompt: values.prompt,
+                model: values.model, // Pass selected model
             });
 
+            // API should return a consistent structure with content
+            const responseContent = response.data?.content || 'Sorry, I could not generate a proper response.';
+
             const aiMessage: Message = {
-                content: response.data.choices[0].message.content,
+                content: responseContent,
                 role: "assistant"
             }
 
-            setMessages([...newMessages, aiMessage]);
+            setMessages(currentMessages => [...currentMessages, aiMessage]); // Update with AI response
 
-            form.reset();
+            form.reset({ ...values, prompt: "" }); // Reset prompt, keep model
         } catch (error: any) {
+            // Revert optimistic update on error
+            setMessages(messages);
             if (error?.response?.status === 403) {
                 premiumModal.onOpen();
             } else {
                 console.log(error);
-                showErrorToast('An error occurred. Check your internet connection.');
+                showErrorToast(error.response?.data || 'An error occurred. Check your internet connection.');
             }
         } finally {
             router.refresh();
@@ -103,11 +115,42 @@ const CodeGenerationPage = () => {
                 bgColor='bg-[#00DDFF]/10'
             />
             <div className="px-4 lg:px-8">
+                {/* Model Selector Dropdown - Placed above the form */}
+                <div className="mb-4 flex justify-end items-center gap-x-2">
+                    <FormLabel className="text-sm text-zinc-400">Model:</FormLabel>
+                    <FormField
+                        control={form.control}
+                        name="model"
+                        render={({ field }) => (
+                            <FormItem className="w-[220px]"> {/* Adjusted width */}
+                                <Select
+                                    disabled={isLoading}
+                                    onValueChange={field.onChange}
+                                    value={field.value}
+                                    defaultValue={field.value}
+                                >
+                                    <FormControl>
+                                        <SelectTrigger className="bg-gray-700 border-gray-600 text-zinc-200">
+                                            <SelectValue defaultValue={field.value} />
+                                        </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent className="bg-gray-700 border-gray-600 text-zinc-200">
+                                        {codeModels.map((option) => (
+                                            <SelectItem key={option.value} value={option.value} className="hover:bg-gray-600 focus:bg-gray-600">
+                                                {option.label}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </FormItem>
+                        )}
+                    />
+                </div>
+
                 <div>
                     <Form {...form}>
                         <form
-                            onSubmit={form.handleSubmit(onSubmit)
-                            }
+                            onSubmit={form.handleSubmit(onSubmit)}
                             className="rounded-lg border w-full p-4 px-3 md:px-6 focus-within:shadow-sm grid grid-cols-12 gap-2"
                         >
                             <FormField
@@ -116,7 +159,7 @@ const CodeGenerationPage = () => {
                                     <FormItem className="col-span-12 lg:col-span-10">
                                         <FormControl className="m-0 p-0">
                                             <Input
-                                                className="border-0 outline-none focus-visible:ring-transparent"
+                                                className="border-0 outline-none focus-visible:ring-transparent bg-transparent text-zinc-200 placeholder:text-zinc-500"
                                                 disabled={isLoading}
                                                 placeholder="Code to convince my cat to stop sitting on my keyboard."
                                                 {...field}
@@ -125,7 +168,7 @@ const CodeGenerationPage = () => {
                                     </FormItem>
                                 )}
                             />
-                            <Button className="col-span-12 lg:col-span-2 w-full bg-[#00DDFF]/30 hover:bg-[#00DDFF]/10" disabled={isLoading}>
+                            <Button type="submit" className="col-span-12 lg:col-span-2 w-full bg-[#00DDFF]/30 hover:bg-[#00DDFF]/10" disabled={isLoading}>
                                 Summon the code
                             </Button>
                         </form>
@@ -152,7 +195,7 @@ const CodeGenerationPage = () => {
                                 {message.role === "user" ? <UserAvatar /> : <AIAvatar />}
                                 <div className="w-full text-sm flex-1 overflow-hidden">
                                     {message.role === "user" ? (
-                                        <p className='text-zinc-300'>{message.content}</p>
+                                        <p className='text-zinc-300 whitespace-pre-wrap font-sans'>{message.content}</p>
                                     ) : (
                                         <ReactMarkdown
                                             components={{
@@ -161,7 +204,7 @@ const CodeGenerationPage = () => {
                                                     const match = /language-(\w+)/.exec(className || '')
                                                     const codeContent = String(children).replace(/\n$/, '');
                                                     return !inline && match ? (
-                                                        <div className="relative">
+                                                        <div className="relative bg-[#2d2d2d] rounded-md overflow-hidden">
                                                             <SyntaxHighlighter
                                                                 // @ts-ignore
                                                                 style={atomDark}
@@ -172,7 +215,7 @@ const CodeGenerationPage = () => {
                                                                 {codeContent}
                                                             </SyntaxHighlighter>
                                                             <button
-                                                                className="absolute top-2 right-2 p-1 text-xs bg-gray-800 text-white rounded"
+                                                                className="absolute top-2 right-2 p-1 text-xs bg-gray-800 text-white rounded hover:bg-gray-700"
                                                                 aria-label="Copy code to clipboard"
                                                                 onClick={() => handleCopy(codeContent)}
                                                             >
@@ -180,13 +223,13 @@ const CodeGenerationPage = () => {
                                                             </button>
                                                         </div>
                                                     ) : (
-                                                        <code {...props} className={className}>
+                                                        <code {...props} className={cn(className, "bg-black/10 rounded-sm p-1")}>
                                                             {children}
                                                         </code>
                                                     )
                                                 }
                                             }}
-                                            className="text-sm overflow-hidden"
+                                            className="text-sm overflow-hidden leading-7"
                                         >
                                             {message.content}
                                         </ReactMarkdown>
