@@ -20,6 +20,7 @@ export const formSchema = z.object({
     // Keep existing fields if they are model-agnostic or handle them in the API
     amount: z.string().min(1), // Assuming this might be used differently by models
     resolution: z.string().min(1), // Assuming this might be used differently by models
+    steps: z.number().min(10).max(50).default(30), // Added steps field
 });
 
 export const styleOptions = [

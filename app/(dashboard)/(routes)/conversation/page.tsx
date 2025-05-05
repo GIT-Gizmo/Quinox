@@ -118,7 +118,7 @@ const ConversationPage = () => {
         // Wrap the entire structure with the Form provider
         <Form {...form}>
             {/* Main container with flex column layout */}
-            <div className='flex flex-col h-full w-full bg-gray-900 text-zinc-200'>
+            <div className='flex flex-col h-full w-full bg-gray-800 text-zinc-200'>
                 {/* Header Section - Now inside Form context */}
                 <div className='flex justify-between items-center p-4 border-b border-gray-700'>
                     <h1 className='text-xl font-semibold'>AI Chat</h1>

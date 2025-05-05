@@ -4,6 +4,9 @@ import * as z from "zod";
 export const videoModels = [
     { value: "luma-v2", label: "Luma Dream Machine v2 (Replicate)" },
     { value: "zeroscope-v2-xl", label: "Zeroscope v2 XL (Replicate)" },
+    { value: "gen-2", label: "Gen-2" },
+    { value: "gen-1", label: "Gen-1" },
+    { value: "pika-1.0", label: "Pika 1.0" },
     // Add other video models here
 ] as const;
 
@@ -28,7 +31,7 @@ export const aspectRatioOptions = [
 // Update form schema to include model selection
 export const formSchema = z.object({
     prompt: z.string().min(1, {
-        message: "Prompt is required.",
+        message: "Video prompt is required",
     }),
     model: z.enum(videoModelValues, {
         errorMap: () => ({ message: "Please select a valid video model." }),
